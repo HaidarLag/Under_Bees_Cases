@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UNDER BEES // Case File #UB-001 (Infinite Canvas)</title>
+  <meta name="description" content="Case file #UB-001: the legendary story of 5 good-guy hackers, told on an interactive detective corkboard." />
+  <meta name="theme-color" content="#14110D" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="UNDER BEES // Case File #UB-001" />
+  <meta property="og:description" content="Five good-guy hackers, one forgotten +2.5 bonus. Open the evidence board (passcode inside)." />
+  <meta property="og:image" content="images/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,18 58,46 32,60 6,46 6,18' fill='%2314110D'/%3E%3Cpolygon points='32,10 52,21 52,43 32,54 12,43 12,21' fill='%23FFC21A'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Syne, JetBrains Mono & Cairo (for Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&family=Special+Elite&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F3E9D2',
+            paper: '#FBF5E6',
+            bee: '#FFC21A',
+            alert: '#D7263D',
+            stamp: '#1F4E8C',
+            mint: '#9ED9B5',
+            peach: '#F5C9A0',
+            ink: '#14110D',
+          },
+          boxShadow: {
+            brutal: '6px 6px 0px 0px #000000',
+            'brutal-sm': '4px 4px 0px 0px #000000',
+            'brutal-lg': '10px 10px 0px 0px #000000',
+          },
+          fontFamily: {
+            display: ['Syne', 'Cairo', 'sans-serif'],
+            sans: ['Space Grotesk', 'Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Cairo', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ============================================================
+       FULLSCREEN INFINITE CANVAS & CREAMY GRID
+       ============================================================ */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #F3E9D2;
+      color: #14110D;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html[dir="rtl"] .rtl-text {
+      direction: rtl;
+      font-family: 'Cairo', 'Space Grotesk', sans-serif;
+    }
+
+    /* Viewport container */
+    #canvas-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: grab;
+      background-color: #F3E9D2;
+      /* Dynamic creamy architectural grid synced by JS backgroundPosition/Size */
+      background-image:
+        linear-gradient(to right, rgba(20, 17, 13, 0.085) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 17, 13, 0.085) 1px, transparent 1px),
+        radial-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 0);
+      background-size: 40px 40px, 40px 40px, 20px 20px;
+    }
+
+    #canvas-viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    /* Transformed world (fixed LTR coordinates so RTL never breaks geometry!) */
+    #canvas-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4400px;
+      height: 3000px;
+      transform-origin: 0 0;
+      will-change: transform;
+      direction: ltr;
+    }
+
+    #canvas-world.smooth-camera {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Brutalist Artboard Frame Labels (Figma-style) */
+    .figma-frame {
+      position: absolute;
+      border: 4px solid #000;
+      border-radius: 6px;
+      background-color: #B07A45;
+      background-image:
+        radial-gradient(rgba(74, 46, 18, 0.22) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 240, 210, 0.25) 1.2px, transparent 1.2px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.08) 100%);
+      background-size: 22px 22px, 34px 34px, 100% 100%;
+      background-position: 0 0, 11px 11px, 0 0;
+      box-shadow:
+        inset 0 0 0 12px #6B4423,
+        inset 0 0 0 15px #000,
+        10px 10px 0px #000;
+    }
+
+    .board-pin {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFC21A;
+      border: 3px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .figma-frame-label {
+      position: absolute;
+      top: -42px;
+      left: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: #14110D;
+      color: #FFC21A;
+      padding: 4px 12px;
+      border: 2.5px solid #000;
+      box-shadow: 3px 3px 0 #000;
+      white-space: nowrap;
+    }
+
+    /* Brutalist Card & Interactive Lift */
+    .brutal-box {
+      border: 3.5px solid #000;
+      box-shadow: 6px 6px 0px #000;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brutal-box-sm {
+      border: 3px solid #000;
+      box-shadow: 4px 4px 0px #000;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .brutal-click:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0px #000;
+    }
+
+    .brutal-click:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000;
+    }
+
+    /* Diagonal Evidence Stamps */
+    .stamp {
+      display: inline-block;
+      border: 3px solid currentColor;
+      padding: 0.15rem 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transform: rotate(-8deg);
+      background: rgba(251, 245, 230, 0.9);
+      box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Masking Tape Accent */
+    .tape {
+      position: absolute;
+      width: 84px;
+      height: 22px;
+      background: rgba(245, 201, 160, 0.9);
+      border: 2px solid #000;
+      box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+    }
+
+    /* Red Push-Pin */
+    .pin {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #D7263D;
+      border: 3px solid #000;
+      box-shadow: 2px 3px 0px #000;
+      position: relative;
+    }
+    .pin::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #FBF5E6;
+    }
+
+    /* ============================================================
+       HEXAGONAL BEEHIVE GRID (CSS HONEYCOMB)
+       ============================================================ */
+    .hex-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0px;
+      padding: 1rem 0;
+    }
+
+    .hex-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: -22px;
+    }
+
+    .hex-cell {
+      width: 152px;
+      height: 172px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .hex-outer-border {
+      background: #000;
+      padding: 4px;
+    }
+
+    .hex-inner {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .hex-empty {
+      background: rgba(0, 0, 0, 0.22);
+      padding: 2.5px;
+    }
+    .hex-empty .hex-inner {
+      background: rgba(251, 245, 230, 0.55);
+    }
+
+    .hex-active {
+      cursor: pointer;
+      filter: drop-shadow(5px 6px 0px #000);
+    }
+    .hex-active:hover {
+      transform: scale(1.06) translateY(-4px);
+      z-index: 25;
+    }
+
+    .hex-queen {
+      width: 176px;
+      height: 200px;
+      z-index: 20;
+      filter: drop-shadow(6px 7px 0px #000);
+    }
+
+    /* Polaroid slight rotations */
+    .rot-l1 { transform: rotate(-2deg); }
+    .rot-r1 { transform: rotate(2deg); }
+    .rot-l2 { transform: rotate(-2.5deg); }
+    .rot-r2 { transform: rotate(1.5deg); }
+    .rot-l1:hover, .rot-r1:hover, .rot-l2:hover, .rot-r2:hover {
+      transform: rotate(0deg) translate(-3px, -3px);
+    }
+
+    /* Dynamic SVG Strings Layer (Inside World!) */
+    #strings-svg {
+      position: absolute;
+      inset: 0;
+      width: 4400px;
+      height: 3000px;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.25s ease;
+    }
+    #strings-svg.strings-hidden {
+      opacity: 0;
+    }
+    .yarn-path {
+      fill: none;
+      stroke: #D7263D;
+      stroke-width: 6;
+      stroke-linecap: round;
+      filter: drop-shadow(3px 4px 0px rgba(0, 0, 0, 0.38));
+    }
+
+    /* Modal pop animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Mini-Map Viewport Box */
+    #minimap-viewport {
+      position: absolute;
+      border: 2.5px solid #D7263D;
+      background: rgba(215, 38, 61, 0.14);
+      pointer-events: none;
+      box-sizing: border-box;
+    }
+
+    .sticky-note { position:absolute; width:150px; padding:12px 12px 14px; font-family:'Space Grotesk','Cairo',sans-serif; font-weight:700; font-size:14px; line-height:1.25; border:2.5px solid #000; box-shadow:4px 4px 0 #000; z-index:12; pointer-events:none; }
+    .sticky-note::before { content:''; position:absolute; top:-9px; left:50%; width:14px; height:14px; margin-left:-7px; border-radius:9999px; background:#D7263D; border:2.5px solid #000; }
+
+    .scatter { position: relative; width: 100%; }
+    .board-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+    .board-yarn { fill: none; stroke: #D7263D; stroke-width: 3.5; stroke-linecap: round; filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.35)); }
+    .pinned { position: absolute; z-index: 10; transform: rotate(var(--r, 0deg)); transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
+    .pinned.clickable { cursor: pointer; }
+    .pinned.clickable:hover { transform: rotate(0deg) translateY(-4px) scale(1.04); z-index: 30; }
+    .polaroid { background: #FBF5E6; border: 3px solid #000; box-shadow: 5px 5px 0 #000; padding: 12px 12px 10px; text-align: left; }
+    .photo-box { position: relative; height: 130px; border: 2.5px solid #000; display: flex; align-items: center; justify-content: center; overflow: hidden; filter: grayscale(.25) contrast(1.05); }
+    .photo-box span { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 40px; }
+    .photo-box .qmark { position: absolute; right: 6px; bottom: 0; font-size: 34px; font-weight: 800; color: rgba(0,0,0,.35); }
+    .clipping { background: #F1EBD8; border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 12px; }
+    .sticky-note { pointer-events: auto; }
+
+    .typewriter { font-family: 'Special Elite', 'Courier New', 'Cairo', monospace; }
+    .prof-frame { background: #6B4423; border: 3px solid #000; padding: 12px; box-shadow: 6px 6px 0 #000, inset 0 0 0 3px #8C5A2E; }
+    .prof-matte { background: #FBF5E6; border: 2px solid #000; padding: 14px; color: #14110D; }
+    #flashlight { position: fixed; inset: 0; z-index: 35; pointer-events: none; transition: opacity .3s;
+      background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(20,17,13,0) 0%, rgba(20,17,13,.15) 55%, rgba(20,17,13,.55) 100%); }
+    #flashlight.off { opacity: 0; }
+    @keyframes pinDrop {
+      0% { opacity: 0; transform: translateY(-46px) rotate(calc(var(--r, 0deg) - 10deg)) scale(1.2); }
+      60% { opacity: 1; transform: translateY(8px) rotate(var(--r, 0deg)) scale(.97); }
+      100% { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
+    }
+    .pinned.dropping { animation: pinDrop .6s cubic-bezier(.22,1,.36,1) backwards; }
+    .hover-stamp { position: absolute; left: 50%; top: 50%; font-style: normal; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 15px; letter-spacing: .08em; color: #D7263D; border: 3px solid #D7263D; padding: 2px 8px; background: rgba(251,245,230,.88); opacity: 0; transform: translate(-50%,-50%) rotate(-14deg) scale(2.4); transition: transform .18s cubic-bezier(.3,1.6,.5,1), opacity .12s; pointer-events: none; white-space: nowrap; }
+    .hover-stamp.ok { color: #1B7F4B; border-color: #1B7F4B; }
+    .polaroid:hover .hover-stamp { opacity: 1; transform: translate(-50%,-50%) rotate(-14deg) scale(1); }
+    .photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .secret { position: absolute; font-size: 38px; line-height: 1; cursor: pointer; z-index: 11; user-select: none; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); transition: transform .15s; }
+    .secret:hover { transform: scale(1.25) rotate(-8deg) !important; }
+    .secret.found { opacity: .35; filter: grayscale(1); }
+    .tw-cursor::after { content: '▌'; animation: blink .7s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    html, body, #canvas-viewport { height: 100dvh; }
+    @media (max-width: 640px) {
+      #secret-counter { bottom: 70px; font-size: 10px; }
+      #toast { bottom: 110px; }
+    }
+
+    .pinned { cursor: grab; }
+    .pinned.dragging { cursor: grabbing; z-index: 40 !important; transition: none; }
+    .user-note { width: 150px; overflow-wrap: anywhere; }
+    .sw-sel { outline: 3px solid #D7263D; outline-offset: 2px; }
+    @keyframes beeFly {
+      0% { transform: translate(-8vw, var(--y0)) rotate(8deg); }
+      25% { transform: translate(22vw, var(--y1)) rotate(-12deg); }
+      50% { transform: translate(48vw, var(--y2)) rotate(10deg); }
+      75% { transform: translate(76vw, var(--y3)) rotate(-8deg); }
+      100% { transform: translate(110vw, var(--y4)) rotate(6deg); }
+    }
+    .bee-fly { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; animation: beeFly linear both; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ============================================================
+       LOCK / ENTRY OVERLAY SCREEN
+       ============================================================ -->
+  <div
+    id="lock-screen"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cream"
+    style="background-image: linear-gradient(to right, rgba(0,0,0,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.08) 1px, transparent 1px); background-size: 32px 32px;"
+  >
+    <div class="brutal-box bg-paper w-full max-w-md p-6 sm:p-8 relative rtl-text">
+      <div class="tape -top-3 left-1/2 -translate-x-1/2 rotate-2"></div>
+
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <span class="bg-alert text-white font-mono text-xs font-bold px-3 py-1 border-2 border-black shadow-brutal-sm">
+          TOP SECRET
+        </span>
+        <span class="font-mono text-xs font-bold">CASE #UB-001</span>
+      </div>
+
+      <div class="flex items-center gap-4 mb-5">
+        <div class="w-16 h-16 bg-bee border-[3px] border-black shadow-brutal-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <img
+            src="images/logo.png"
+            alt="Under Bees Logo"
+            class="w-12 h-12 object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg style="display:none;" viewBox="0 0 64 64" class="w-11 h-11" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#14110D" stroke="#000" stroke-width="2"/>
+            <polygon points="32,10 52,21 52,43 32,54 12,43 12,21" fill="#FFC21A"/>
+            <rect x="20" y="25" width="24" height="6" rx="3" fill="#14110D"/>
+            <rect x="22" y="34" width="20" height="5" rx="2.5" fill="#14110D"/>
+            <circle cx="26" cy="20" r="3" fill="#14110D"/>
+            <circle cx="38" cy="20" r="3" fill="#14110D"/>
+            <path d="M26 42 L32 48 L38 42 Z" fill="#14110D"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight" data-i18n="lockTitle">
+            ACCESS RESTRICTED
+          </h1>
+          <p class="font-mono text-xs font-bold text-ink/70 mt-1" data-i18n="lockSubtitle">
+            UNDER BEES CASE FILE // ARCHIVE
+          </p>
+        </div>
+      </div>
+
+      <p class="text-sm font-medium leading-relaxed mb-5 bg-peach/65 border-2 border-black p-3" data-i18n="lockDesc">
+        This evidence board preserves the legendary story of 5 good-guy hackers. Enter the passcode to unseal the archive.
+      </p>
+
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <input
+            id="passcode-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Enter passcode..."
+            class="flex-1 bg-white border-[3px] border-black px-3 py-2.5 font-mono text-sm font-bold focus:outline-none focus:bg-bee/20 select-text"
+          />
+          <button
+            id="unlock-btn"
+            class="bg-bee hover:bg-yellow-300 border-[3px] border-black px-4 py-2.5 font-mono text-sm font-extrabold shadow-brutal-sm brutal-click cursor-pointer"
+            data-i18n="unlockBtn"
+          >
+            UNLOCK
+          </button>
+        </div>
+
+        <p id="lock-error" class="hidden text-xs font-mono font-bold text-alert" data-i18n="lockError">
+          Wrong passcode! Click HINT below if you forgot.
+        </p>
+
+        <div class="flex items-center justify-between pt-2">
+          <button
+            id="hint-btn"
+            type="button"
+            class="text-xs font-mono font-bold underline decoration-2 underline-offset-4 hover:text-stamp cursor-pointer"
+            data-i18n="hintBtn"
+          >
+            HINT?
+          </button>
+          <span id="hint-text" class="hidden text-xs font-mono font-bold bg-mint border-2 border-black px-2 py-0.5">
+            passcode: <span class="text-alert">underbees</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING TOP CONTROL BAR (FIXED OUTSIDE CANVAS)
+       ============================================================ -->
+  <header class="fixed top-3 left-3 right-3 z-40 pointer-events-none">
+    <div class="max-w-7xl mx-auto brutal-box bg-paper px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 pointer-events-auto">
+      <!-- Brand / Logo + Case Header -->
+      <div class="flex items-center gap-2.5">
+        <div id="logo-click" style="cursor:pointer" class="w-10 h-10 bg-bee border-[3px] border-black shadow-brutal-sm flex items-center justify-center shrink-0 overflow-hidden">
+          <img
+            src="images/logo.png"
+            alt="Under Bees"
+            class="w-8 h-8 object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg style="display:none;" viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#14110D"/>
+            <polygon points="32,10 52,21 52,43 32,54 12,43 12,21" fill="#FFC21A"/>
+            <rect x="20" y="25" width="24" height="6" rx="3" fill="#14110D"/>
+            <rect x="22" y="34" width="20" height="5" rx="2.5" fill="#14110D"/>
+            <circle cx="26" cy="20" r="3" fill="#14110D"/>
+            <circle cx="38" cy="20" r="3" fill="#14110D"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-sm sm:text-base leading-none tracking-tight">
+            UNDER BEES
+          </div>
+          <div class="font-mono text-[10px] font-bold text-ink/80 mt-0.5 hidden sm:block" data-i18n="caseHeader">
+            CASE #UB-001 // OPERATION: SWEET HONEY
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Jump Pills -->
+      <nav class="flex flex-wrap items-center gap-1.5 order-3 lg:order-2 w-full lg:w-auto justify-start lg:justify-center">
+        <button data-jump="all" class="jump-pill bg-ink text-white border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterAll">
+          All Evidence
+        </button>
+        <button data-jump="hive" class="jump-pill bg-bee text-black border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterHive">
+          The Hive (Team)
+        </button>
+        <button data-jump="target" class="jump-pill bg-peach text-black border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterTarget">
+          The Target
+        </button>
+        <button data-jump="act1" class="jump-pill bg-mint text-black border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterClosed">
+          The Twist
+        </button>
+        <button data-jump="credits" class="jump-pill bg-paper text-black border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterCredits">Credits</button>
+      </nav>
+
+      <!-- Utility Toggles -->
+      <div class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
+        <button
+          id="strings-toggle"
+          class="bg-alert text-white border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"
+        >
+          <span data-i18n="stringsLabel">Strings</span>: <span id="strings-state">ON</span>
+        </button>
+        <button id="flash-toggle" class="bg-ink text-bee border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click">
+          <span data-i18n="flashLabel">Flashlight</span>: <span id="flash-state">ON</span>
+        </button>
+        <button id="sound-toggle" class="bg-mint text-black border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click">
+          <span data-i18n="soundLabel">Sound</span>: <span id="sound-state">ON</span>
+        </button>
+        <button id="note-btn" class="bg-peach text-black border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"><span data-i18n="noteAddLabel">＋ Note</span></button>
+        <button id="tour-btn" class="bg-alert text-white border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"><span id="tour-label" data-i18n="tourPlay">▶ Play story</span></button>
+        <button id="dl-btn" class="bg-paper text-black border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"><span data-i18n="dlLabel">⬇ Case file</span></button>
+        <button
+          id="lang-toggle"
+          class="bg-stamp text-white border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"
+        >
+          AR / عربي
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       DISMISSIBLE QUICK TIP BADGE
+       ============================================================ -->
+  <div
+    id="quick-tip"
+    class="fixed top-[88px] sm:top-[76px] left-1/2 -translate-x-1/2 z-30 brutal-box-sm bg-bee px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] sm:text-xs font-extrabold whitespace-nowrap"
+  >
+    <span data-i18n="quickTip">Drag to pan • Scroll to zoom • Click cards to inspect</span>
+    <button id="tip-close" class="bg-black text-bee px-1.5 leading-tight cursor-pointer" aria-label="Dismiss tip">×</button>
+  </div>
+
+  <!-- ============================================================
+       INFINITE CANVAS VIEWPORT & WORLD
+       ============================================================ -->
+  <div id="canvas-viewport">
+    <div id="canvas-world">
+      <!-- Red Yarn SVG Strings Layer (INSIDE transformed canvas world!) -->
+      <svg id="strings-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4400 3000"></svg>
+
+      <!-- ===== FRAMES ===== -->
+      <div id="frame-hive" class="figma-frame" style="left: 100px; top: 150px; width: 1180px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameHiveLabel">FRAME 01 // THE HIVE</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="hiveTitle">The Hive — Under Bees</h2>
+            <span class="font-mono text-xs font-bold bg-paper border-2 border-black px-3 py-1 shadow-brutal-sm" data-i18n="hiveHint">Click a pinned photo to open dossier</span>
+          </div>
+          <div class="scatter" id="scatter-frame-hive" style="height: 790px;">
+<div id="h-clip" class="pinned clipping rtl-text" data-x="400" data-y="10" data-r="-2" style="width:280px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="font-mono text-[9px] font-bold border-b-2 border-black mb-1">THE DAILY HIVE</div>
+              <div class="font-display font-extrabold text-lg leading-tight" data-i18n="clipTitle">LOCAL HACK: NOBODY HURT</div>
+              <div class="mt-1 space-y-1"><div class="h-1.5 bg-black/50"></div><div class="h-1.5 bg-black/30 w-5/6"></div><div class="h-1.5 bg-black/30"></div></div>
+            </div>
+<button id="node-m2" data-modal="member-2" class="pinned clickable polaroid card-clickable rtl-text" data-x="70" data-y="70" data-r="-5" style="width:180px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#9ED9B5"><img class="photo-img" src="images/member-2.jpg" alt="" onerror="this.remove()"><span>CZ</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight">Cipher-Z</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m2RoleShort">Recon &amp; OSINT</div>
+            </button>
+<button id="node-m3" data-modal="member-3" class="pinned clickable polaroid card-clickable rtl-text" data-x="820" data-y="70" data-r="4" style="width:180px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#F5C9A0"><img class="photo-img" src="images/member-3.jpg" alt="" onerror="this.remove()"><span>BN</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight">ByteNector</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m3RoleShort">Backend / SQL</div>
+            </button>
+<button id="node-boss" data-modal="member-1" class="pinned clickable polaroid card-clickable rtl-text" data-x="420" data-y="230" data-r="2" style="width:240px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FFC21A"><img class="photo-img" src="images/member-1.jpg" alt="" onerror="this.remove()"><span>QB</span><b class="qmark">?</b><em class="hover-stamp ok" data-i18n="sCleared">CLEARED</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight">QueenBee 👑</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m1RoleShort">THE BOSS</div>
+            </button>
+<button id="node-m4" data-modal="member-4" class="pinned clickable polaroid card-clickable rtl-text" data-x="110" data-y="470" data-r="3" style="width:180px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#8FB0DB"><img class="photo-img" src="images/member-4.jpg" alt="" onerror="this.remove()"><span>GW</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sGuilty">GUILTY (OF CSS)</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight">GhostWing</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m4RoleShort">Stealth &amp; UI Fix</div>
+            </button>
+<button id="node-m5" data-modal="member-5" class="pinned clickable polaroid card-clickable rtl-text" data-x="790" data-y="460" data-r="-4" style="width:180px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FBF5E6"><img class="photo-img" src="images/member-5.jpg" alt="" onerror="this.remove()"><span>NS</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight">NullSting</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m5RoleShort">Logs &amp; Chaos</div>
+            </button>
+<div id="h-n1" class="pinned sticky-note rtl-text" data-x="270" data-y="200" data-r="6" data-i18n="nTime" style="background:#F5C9A0">TIME: 23:41</div>
+<div id="h-n2" class="pinned sticky-note rtl-text" data-x="700" data-y="330" data-r="-6" data-i18n="nAlibi" style="background:#FFC21A">ALIBI?</div>
+<div id="h-n3" class="pinned sticky-note rtl-text" data-x="60" data-y="340" data-r="4" data-i18n="nWitness" style="background:#9ED9B5">WITNESS?</div>
+<div id="h-n4" class="pinned sticky-note rtl-text" data-x="500" data-y="570" data-r="-5" data-i18n="nConn" style="background:#FBF5E6">CONNECTION?</div>
+<div id="h-n5" class="pinned sticky-note rtl-text" data-x="420" data-y="670" data-r="3" data-i18n="nNoGrades" style="background:#FFC21A">NO GRADES TOUCHED</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="frame-target" class="figma-frame" style="left: 1550px; top: 750px; width: 1180px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameTargetLabel">FRAME 02 // THE TARGET</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="targetTitle">The Target — Marks Portal</h2>
+            <span class="stamp text-stamp text-sm" data-i18n="stampWatch">UNDER WATCH</span>
+          </div>
+          <div class="scatter" id="scatter-frame-target" style="height: 790px;">
+<article id="t-portal" data-modal="target-portal" data-x="10" data-y="10" data-r="-2" style="width:540px" class="pinned clickable card-clickable brutal-box bg-paper p-5 cursor-pointer rtl-text">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-extrabold bg-black text-white px-2 py-0.5" data-i18n="evidenceTag1">EVIDENCE #01 // POLAROID</span>
+                <span class="stamp text-alert text-xs" data-i18n="stampClassified">CLASSIFIED</span>
+              </div>
+
+              <div class="border-[3px] border-black bg-white p-3 font-mono text-xs">
+                <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-2 bg-cream px-2 py-1">
+                  <span class="font-bold">uni-marks-portal.edu/results</span>
+                  <span class="text-alert font-extrabold">HTTP (NO SSL!)</span>
+                </div>
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b-2 border-black bg-bee/60">
+                      <th class="p-1.5">ID</th>
+                      <th class="p-1.5" data-i18n="thModule">Module</th>
+                      <th class="p-1.5" data-i18n="thMark">Raw</th>
+                      <th class="p-1.5" data-i18n="thStatus">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-black/30"><td class="p-1.5">UB-01</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">13.50</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
+                    <tr class="border-b border-black/30 bg-cream/60"><td class="p-1.5">UB-02</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">11.00</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
+                    <tr class="border-b border-black/30"><td class="p-1.5">UB-03</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">15.25</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
+                    <tr><td class="p-1.5">UB-04</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">10.50</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
+                  </tbody>
+                </table>
+                <div class="mt-2 text-[10px] text-ink/70 font-bold">/* CSS bug detected: table overflow + hidden +2.5 bonus column */</div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between gap-2">
+                <h4 class="font-display font-extrabold text-lg" data-i18n="portalCardTitle">The Professor's Marks Website</h4>
+                <span class="font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</span>
+              </div>
+              <p class="text-xs text-ink/80 mt-1" data-i18n="portalCardDesc">Built in 2012, held together by pure caffeine and inline styles. Easy to read, impossible to scroll on mobile.</p>
+            </article>
+<article id="t-quotes" data-modal="target-quotes" data-x="600" data-y="0" data-r="3" style="width:420px" class="pinned clickable card-clickable brutal-box bg-bee p-5 cursor-pointer rtl-text">
+              <div class="tape -top-3 right-8 -rotate-3"></div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-extrabold bg-paper border-2 border-black px-2 py-0.5" data-i18n="evidenceTag2">EVIDENCE #02 // STICKY</span>
+                <span class="text-lg">💬</span>
+              </div>
+              <h4 class="font-display font-extrabold text-xl mb-3" data-i18n="quotesTitle">Legendary Teacher Quotes</h4>
+              <ul class="space-y-3 text-sm font-bold leading-snug">
+                <li class="bg-paper border-2 border-black p-3 shadow-brutal-sm" data-i18n="quote1">“Nobody can hack my website. I wrote the HTML myself on Notepad.”</li>
+                <li class="bg-mint border-2 border-black p-3 shadow-brutal-sm" data-i18n="quote2">“The exam is very easy… if you memorize the entire universe before Tuesday.”</li>
+              </ul>
+              <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
+            </article>
+<article id="t-chart" data-modal="target-chart" data-x="30" data-y="480" data-r="2" style="width:500px" class="pinned clickable card-clickable brutal-box bg-paper p-5 cursor-pointer rtl-text">
+              <div class="pin absolute -top-3 left-8 z-20"></div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-extrabold bg-stamp text-white border-2 border-black px-2 py-0.5" data-i18n="evidenceTag3">EVIDENCE #03 // CHART</span>
+                <span class="stamp text-ink text-[10px]" data-i18n="stampConfirmed">CONFIRMED</span>
+              </div>
+              <h4 class="font-display font-extrabold text-lg mb-4" data-i18n="chartTitle">Grade Distribution (Before vs. Hidden Bonus)</h4>
+              <div class="space-y-3 font-mono text-xs font-bold">
+                <div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar1Label">Raw Score Avg</span><span>10.8 / 20</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-alert border-r-[2.5px] border-black" style="width: 54%;"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar2Label">With Forgotten +2.5 Bonus</span><span>13.3 / 20</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-bee border-r-[2.5px] border-black" style="width: 66.5%;"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar3Label">Under Bees Team Result</span><span>100% PASSED</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-mint" style="width: 100%;"></div></div>
+                </div>
+              </div>
+              <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
+            </article>
+<article id="t-recon" data-modal="target-recon" data-x="570" data-y="420" data-r="-2" style="width:480px" class="pinned clickable card-clickable brutal-box bg-mint p-5 cursor-pointer rtl-text">
+              <div class="tape -top-3 left-1/2 -translate-x-1/2 rotate-1"></div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-extrabold bg-black text-white px-2 py-0.5" data-i18n="evidenceTag4">EVIDENCE #04 // RECON LOG</span>
+                <span class="font-mono text-xs font-extrabold">23:41 PM</span>
+              </div>
+              <h4 class="font-display font-extrabold text-lg mb-2" data-i18n="reconTitle">Mission Notes: How We Analyzed It</h4>
+              <p class="text-sm font-medium leading-relaxed bg-paper border-2 border-black p-3" data-i18n="reconDesc">
+                Five coffees deep, we mapped the portal routes, spotted the unencrypted query endpoint, and realized the database still had last semester's bonus formula turned on. Nobody panicked — we just took screenshots and laughed for ten minutes.
+              </p>
+              <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
+            </article>
+<div id="t-n1" class="pinned sticky-note rtl-text" data-x="520" data-y="350" data-r="-6" data-i18n="nConn" style="background:#FFC21A">CONNECTION?</div>
+<div id="t-n2" class="pinned sticky-note rtl-text" data-x="470" data-y="735" data-r="-4" data-i18n="nHttp" style="background:#F5C9A0">HTTP = NO LOCK 🔓</div>
+<div id="t-n3" class="pinned sticky-note rtl-text" data-x="880" data-y="350" data-r="5" data-i18n="nAlibi" style="background:#9ED9B5">ALIBI?</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="frame-act1" class="figma-frame" style="left: 2950px; top: 150px; width: 960px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameAct1Label">FRAME 03 // ACT I</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist1Title">ACT I // THE SURPRISE</h2>
+            <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
+          </div>
+          <div class="scatter" id="scatter-frame-act1" style="height: 790px;">
+<article id="frame-act1-card" data-modal="act-1" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-peach p-8 cursor-pointer rtl-text">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="text-6xl mb-4">😮</div>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist1Body">We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula.</p>
+              
+              <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
+            </article>
+<div id="a1-p" class="pinned polaroid rtl-text" data-x="30" data-y="20" data-r="-6" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#F5C9A0"><span>🔓</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pDb">DATABASE: OPEN</div>
+            </div>
+<div id="a1-n1" class="pinned sticky-note rtl-text" data-x="640" data-y="60" data-r="5" data-i18n="nTime" style="background:#FFC21A">TIME: 23:41</div>
+<div id="a1-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="640" data-r="-5" data-i18n="nBonus" style="background:#9ED9B5">+2.5 BONUS?!</div>
+<div id="a1-p2" class="pinned polaroid rtl-text" data-x="60" data-y="590" data-r="4" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FBF5E6"><span>🧮</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pFormula">FORMULA: WEIRD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="frame-act2" class="figma-frame" style="left: 3300px; top: 1350px; width: 960px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameAct2Label">FRAME 04 // ACT II</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist2Title">ACT II // THE GOOD DEED</h2>
+            <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
+          </div>
+          <div class="scatter" id="scatter-frame-act2" style="height: 790px;">
+<article id="frame-act2-card" data-modal="act-2" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-bee p-8 cursor-pointer rtl-text">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="text-6xl mb-4">🎨</div>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist2Body">Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds, and left a comment in the code: “Your site is safe now, Prof. — Under Bees.”</p>
+              
+              <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
+            </article>
+<div id="a2-p" class="pinned polaroid rtl-text" data-x="640" data-y="20" data-r="5" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FFC21A"><span>🐝</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pLogo">LOGO: 10 SEC</div>
+            </div>
+<div id="a2-n1" class="pinned sticky-note rtl-text" data-x="30" data-y="90" data-r="-6" data-i18n="nCss" style="background:#9ED9B5">CSS BUG: FIXED ✓</div>
+<div id="a2-n2" class="pinned sticky-note rtl-text" data-x="60" data-y="640" data-r="4" data-i18n="nNoGrades" style="background:#FBF5E6">NO GRADES TOUCHED</div>
+<div id="a2-p2" class="pinned polaroid rtl-text" data-x="650" data-y="600" data-r="-4" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#F5C9A0"><span>💬</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pComment">COMMENT IN CODE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="frame-act3" class="figma-frame" style="left: 1900px; top: 1850px; width: 960px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameAct3Label">FRAME 05 // ACT III</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist3Title">ACT III // NEXT MORNING</h2>
+            <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
+          </div>
+          <div class="scatter" id="scatter-frame-act3" style="height: 790px;">
+<article id="frame-act3-card" data-modal="act-3" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-mint p-8 cursor-pointer rtl-text">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="text-6xl mb-4">🐝</div>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist3Body">We logged back in the next morning and found a tiny yellow bee note at the bottom of the marks page from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”</p>
+              <div class="mt-5 flex items-center justify-between"><span class="stamp text-alert text-2xl" data-i18n="stampVerdict">CASE CLOSED</span><span class="font-mono text-xs font-bold" data-i18n="verdictFooter">Zero grades altered. 100% legend status achieved.</span></div>
+              <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
+            </article>
+<div id="a3-p" class="pinned polaroid rtl-text" data-x="40" data-y="30" data-r="-5" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FFC21A"><span>📝</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pBee">BEE NOTE</div>
+            </div>
+<div id="a3-frame" class="pinned prof-frame rtl-text" data-x="250" data-y="615" data-r="2" style="width:380px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="prof-matte typewriter">
+                <div class="text-[10px] tracking-widest" data-i18n="profCap">THE PROFESSOR'S REPLY</div>
+                <p class="text-base mt-1 leading-snug" data-i18n="profText">“Nice try, impressive work. Keep the security report coming next semester.”</p>
+                <div class="text-right mt-2 text-sm" data-i18n="profSign">— The Prof. 🐝</div>
+              </div>
+            </div>
+            <div id="a3-n1" class="pinned sticky-note rtl-text" data-x="650" data-y="70" data-r="6" data-i18n="nNice" style="background:#FBF5E6">NICE TRY.</div>
+<div id="a3-n2" class="pinned sticky-note rtl-text" data-x="650" data-y="650" data-r="-4" data-i18n="nSemester" style="background:#F5C9A0">NEXT SEMESTER?</div>
+<div id="a3-p2" class="pinned polaroid rtl-text" data-x="50" data-y="610" data-r="3" style="width:150px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#9ED9B5"><span>📸</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pShots">47 SCREENSHOTS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ===== FRAME 06 // CREDITS ===== -->
+      <div id="frame-credits" class="figma-frame" style="left: 300px; top: 1700px; width: 960px; height: 960px;">
+        <div class="figma-frame-label" data-i18n="frameCreditsLabel">FRAME 06 // CREDITS</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="creditsTitle">CREDITS</h2>
+            <span class="stamp text-alert text-sm" data-i18n="stampVerdict">CASE CLOSED</span>
+          </div>
+          <div class="scatter" id="scatter-frame-credits" style="height: 790px;">
+<div id="c-crew" class="pinned clipping typewriter rtl-text" data-x="40" data-y="50" data-r="-2" style="width:430px;background:#FBF5E6">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="font-display font-extrabold text-xl border-b-2 border-black pb-1 mb-2" data-i18n="credCrew">THE CREW</div>
+              <div class="space-y-1 text-sm font-bold">
+                <div>👑 QueenBee — <span data-i18n="m1RoleShort">THE BOSS</span></div>
+                <div>🕵️ Cipher-Z — <span data-i18n="m2RoleShort">Recon &amp; OSINT</span></div>
+                <div>🗄️ ByteNector — <span data-i18n="m3RoleShort">Backend / SQL</span></div>
+                <div>👻 GhostWing — <span data-i18n="m4RoleShort">Stealth &amp; UI Fix</span></div>
+                <div>📜 NullSting — <span data-i18n="m5RoleShort">Logs &amp; Chaos</span></div>
+              </div>
+              <div class="mt-3 text-xs font-bold bg-black text-bee px-2 py-1 inline-block" data-i18n="credReal">Real names: CLASSIFIED 🤫</div>
+            </div>
+<div id="c-stamp" class="pinned clipping rtl-text" data-x="520" data-y="80" data-r="6" style="width:290px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="font-mono text-[10px] font-bold" data-i18n="credStatus">FILE STATUS: CLOSED</div>
+              <div class="stamp text-alert text-2xl my-3" data-i18n="credSolved">CASE SOLVED</div>
+              <div id="solved-date" class="font-mono text-xs font-bold">📅</div>
+            </div>
+<div id="c-jokes" class="pinned clipping typewriter rtl-text" data-x="450" data-y="330" data-r="3" style="width:360px;background:#FFC21A">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="font-display font-extrabold text-lg border-b-2 border-black pb-1 mb-2" data-i18n="credJokes">INSIDE JOKES</div>
+              <div class="space-y-1 text-sm font-bold">
+                <div data-i18n="credJ1">• 5 coffees. Maybe 6.</div>
+                <div data-i18n="credJ2">• “Nobody can hack my website.”</div>
+                <div data-i18n="credJ3">• +2.5 bonus: still enabled.</div>
+                <div data-i18n="credJ4">• 47 screenshots of one note.</div>
+              </div>
+            </div>
+<div id="c-thanks" class="pinned polaroid rtl-text" data-x="50" data-y="480" data-r="-4" style="width:220px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#FFC21A"><span>🐝</span><b class="qmark">?</b></div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pThanks">STAY CURIOUS, STAY BEE</div>
+            </div>
+<div id="c-n1" class="pinned sticky-note rtl-text" data-x="300" data-y="570" data-r="-5" data-i18n="nSemester" style="background:#F5C9A0">NEXT SEMESTER?</div>
+<div id="c-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="650" data-r="4" data-i18n="nThanksProf" style="background:#9ED9B5">THANKS, PROF.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING BOTTOM-LEFT RADAR MINI-MAP
+       ============================================================ -->
+  <div
+    id="minimap"
+    class="hidden sm:block fixed bottom-4 left-4 z-40 brutal-box-sm bg-paper/95 p-2"
+    style="width: 224px; height: 160px;"
+    aria-label="Canvas Mini-Map"
+  >
+    <div class="font-mono text-[9px] font-extrabold mb-1 flex justify-between text-ink/70">
+      <span>RADAR</span>
+      <span>UB-001</span>
+    </div>
+    <div id="minimap-area" class="relative w-full bg-cream border-2 border-black overflow-hidden" style="height: 126px;">
+      <button data-jump="hive" class="absolute bg-bee border border-black cursor-pointer hover:brightness-95" style="left: 2.27%; top: 5.00%; width: 26.82%; height: 32.00%;" title="Jump to hive"></button>
+      <button data-jump="target" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 35.23%; top: 25.00%; width: 26.82%; height: 32.00%;" title="Jump to target"></button>
+      <button data-jump="act1" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 67.05%; top: 5.00%; width: 21.82%; height: 32.00%;" title="Jump to act1"></button>
+      <button data-jump="act2" class="absolute bg-bee border border-black cursor-pointer hover:brightness-95" style="left: 75.00%; top: 45.00%; width: 21.82%; height: 32.00%;" title="Jump to act2"></button>
+      <button data-jump="act3" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 43.18%; top: 61.67%; width: 21.82%; height: 32.00%;" title="Jump to act3"></button>
+      <button data-jump="credits" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 6.82%; top: 56.67%; width: 21.82%; height: 32%;" title="Jump to Credits"></button>
+      <!-- Current Viewport Indicator -->
+      <div id="minimap-viewport"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING BOTTOM-RIGHT ZOOM TOOLBAR
+       ============================================================ -->
+  <div class="fixed bottom-4 right-4 z-40 brutal-box-sm bg-paper flex items-center divide-x-[2.5px] divide-black font-mono text-xs font-extrabold">
+    <button id="zoom-out" class="px-3 py-2 hover:bg-bee cursor-pointer" title="Zoom Out (-)">−</button>
+    <button id="zoom-reset" class="px-3 py-2 hover:bg-bee cursor-pointer min-w-[58px] text-center" title="Reset to 100%">100%</button>
+    <button id="zoom-in" class="px-3 py-2 hover:bg-bee cursor-pointer" title="Zoom In (+)">+</button>
+    <button id="zoom-fit" class="px-3 py-2 bg-mint hover:bg-green-200 cursor-pointer" title="Fit All Evidence to Screen" data-i18n="fitBtn">FIT</button>
+  </div>
+
+  <!-- ============================================================
+       ZOOM DOSSIER / EVIDENCE MODAL
+       ============================================================ -->
+  <div
+    id="modal-overlay"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-[2px]"
+  >
+    <div
+      id="modal-card"
+      class="brutal-box bg-paper w-full max-w-2xl max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative animate-modal rtl-text select-text"
+    >
+      <button
+        id="modal-close"
+        class="sticky top-0 float-right bg-alert text-white border-[3px] border-black w-9 h-9 font-mono font-extrabold text-lg shadow-brutal-sm cursor-pointer brutal-click z-20"
+        aria-label="Close modal"
+      >
+        ×
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT: INFINITE CANVAS ENGINE, STRINGS, I18N & MODALS
+       ============================================================ -->
+  <div id="flashlight"></div>
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[45] hidden brutal-box-sm bg-bee px-4 py-2 font-mono text-xs font-extrabold max-w-[90vw] text-center rtl-text"></div>
+  <div id="secret-counter" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 brutal-box-sm bg-paper px-3 py-1.5 font-mono text-xs font-extrabold whitespace-nowrap"><span data-i18n="secretsLabel">SECRETS FOUND</span>: <span id="secret-count">0</span>/5</div>
+
+  <div id="tour-caption" class="fixed bottom-36 left-1/2 -translate-x-1/2 z-[45] hidden brutal-box bg-paper px-5 py-3 typewriter text-sm sm:text-base font-bold max-w-[92vw] w-[560px] text-center rtl-text"></div>
+
+  <div id="note-dialog" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/60">
+    <div class="brutal-box bg-paper w-full max-w-sm p-5 rtl-text select-text">
+      <h3 class="font-display font-extrabold text-xl mb-3" data-i18n="noteDlgTitle">Leave a note</h3>
+      <textarea id="note-text" maxlength="70" rows="3" class="w-full bg-white border-[3px] border-black p-2 font-bold text-sm focus:outline-none select-text"></textarea>
+      <div id="note-colors" class="flex gap-2 my-3">
+        <button data-color="#FFC21A" class="w-8 h-8 border-[3px] border-black sw-sel" style="background:#FFC21A"></button>
+        <button data-color="#9ED9B5" class="w-8 h-8 border-[3px] border-black" style="background:#9ED9B5"></button>
+        <button data-color="#F5C9A0" class="w-8 h-8 border-[3px] border-black" style="background:#F5C9A0"></button>
+        <button data-color="#FBF5E6" class="w-8 h-8 border-[3px] border-black" style="background:#FBF5E6"></button>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button id="note-cancel" class="bg-paper border-[3px] border-black px-3 py-1.5 font-mono text-xs font-extrabold cursor-pointer brutal-click" data-i18n="noteCancel">CANCEL</button>
+        <button id="note-pin" class="bg-bee border-[3px] border-black px-3 py-1.5 font-mono text-xs font-extrabold cursor-pointer brutal-click" data-i18n="notePin">PIN IT</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dl-dialog" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/60">
+    <div class="brutal-box bg-paper w-full max-w-sm p-5 rtl-text">
+      <h3 class="font-display font-extrabold text-xl mb-3" data-i18n="dlTitle">Download the case file</h3>
+      <div class="flex gap-2 mb-3">
+        <button id="dl-png" class="flex-1 bg-bee border-[3px] border-black px-3 py-2 font-mono text-xs font-extrabold cursor-pointer brutal-click" data-i18n="dlPng">PNG IMAGE</button>
+        <button id="dl-pdf" class="flex-1 bg-mint border-[3px] border-black px-3 py-2 font-mono text-xs font-extrabold cursor-pointer brutal-click" data-i18n="dlPdf">PDF</button>
+      </div>
+      <div class="flex gap-2 justify-between">
+        <button id="dl-reset" class="bg-paper border-[3px] border-black px-3 py-1.5 font-mono text-[11px] font-extrabold cursor-pointer brutal-click" data-i18n="dlReset">↺ RESET LAYOUT</button>
+        <button id="dl-close" class="bg-paper border-[3px] border-black px-3 py-1.5 font-mono text-[11px] font-extrabold cursor-pointer brutal-click" data-i18n="noteCancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORLD_W = 4400;
+    const WORLD_H = 3000;
+    const MIN_SCALE = 0.2;
+    const MAX_SCALE = 2.2;
+
+    let currentLang = 'en';
+    let stringsVisible = true;
+    let isPanning = false;
+    let didDrag = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let camStartX = 0;
+    let camStartY = 0;
+
+    // Camera state
+    const cam = { x: 0, y: 0, scale: 0.65 };
+
+    // DOM refs
+    const viewport = document.getElementById('canvas-viewport');
+    const world = document.getElementById('canvas-world');
+    const stringsSvg = document.getElementById('strings-svg');
+    const stringsToggle = document.getElementById('strings-toggle');
+    const stringsState = document.getElementById('strings-state');
+    const zoomResetBtn = document.getElementById('zoom-reset');
+    const minimapViewport = document.getElementById('minimap-viewport');
+    const minimapArea = document.getElementById('minimap-area');
+
+    // Translations
+    const i18n = {
+      en: {
+        lockTitle: 'ACCESS RESTRICTED',
+        lockSubtitle: 'UNDER BEES CASE FILE // ARCHIVE',
+        lockDesc: 'This evidence board preserves the legendary story of 5 good-guy hackers. Enter the passcode to unseal the archive.',
+        unlockBtn: 'UNLOCK',
+        lockError: 'Wrong passcode! Click HINT below if you forgot.',
+        hintBtn: 'HINT?',
+        caseHeader: 'CASE #UB-001 // OPERATION: SWEET HONEY',
+        filterAll: 'All Evidence',
+        filterHive: 'The Hive (Team)',
+        filterTarget: 'The Target',
+        filterClosed: 'The Twist',
+        stringsLabel: 'Strings',
+        quickTip: 'Drag to pan • Scroll to zoom • Drag the evidence too • Click cards to inspect',
+        fitBtn: 'FIT',
+        frameHiveLabel: 'FRAME 01 // THE HIVE',
+        frameTargetLabel: 'FRAME 02 // THE TARGET',
+        frameAct1Label: 'FRAME 03 // ACT I',
+        frameAct2Label: 'FRAME 04 // ACT II',
+        frameAct3Label: 'FRAME 05 // ACT III',
+        nTime: 'TIME: 23:41', nAlibi: 'ALIBI?', nWitness: 'WITNESS?', nConn: 'CONNECTION?', nNoGrades: 'NO GRADES TOUCHED', nHttp: 'HTTP = NO LOCK 🔓', nCss: 'CSS BUG: FIXED ✓', nBonus: '+2.5 BONUS?!', nNice: 'NICE TRY.', nSemester: 'NEXT SEMESTER?', clipTitle: 'LOCAL HACK: NOBODY HURT', pDb: 'DATABASE: OPEN', pFormula: 'FORMULA: WEIRD', pLogo: 'LOGO: 10 SEC', pComment: 'COMMENT IN CODE', pBee: 'BEE NOTE', pShots: '47 SCREENSHOTS',
+        sSuspect: 'SUSPECT', sCleared: 'CLEARED', sGuilty: 'GUILTY (OF CSS)', profCap: "THE PROFESSOR'S REPLY", profText: '“Nice try, impressive work. Keep the security report coming next semester.”', profSign: '— The Prof. 🐝', secretsLabel: 'SECRETS FOUND', flashLabel: 'Flashlight', soundLabel: 'Sound',
+        sec1: 'Coffee stain #47. Forensics confirm: yes, it was the 5th coffee.', sec2: 'A bee sticker. Evidence of nothing, but very cute.', sec3: 'A USB stick labeled "DEFINITELY NOT EVIDENCE". It contains cat photos.', sec4: 'A fingerprint on the keyboard. It belongs to the professor. He was testing his own site.', sec5: 'A half-eaten donut. NullSting denies everything.',
+        frameCreditsLabel: 'FRAME 06 // CREDITS', filterCredits: 'Credits', creditsTitle: 'CREDITS', credCrew: 'THE CREW', credReal: 'Real names: CLASSIFIED 🤫', credStatus: 'FILE STATUS: CLOSED', credSolved: 'CASE SOLVED', credJokes: 'INSIDE JOKES', credJ1: '• 5 coffees. Maybe 6.', credJ2: '• “Nobody can hack my website.”', credJ3: '• +2.5 bonus: still enabled.', credJ4: '• 47 screenshots of one note.', pThanks: 'STAY CURIOUS, STAY BEE', nThanksProf: 'THANKS, PROF.',
+        noteAddLabel: '＋ Note', tourPlay: '▶ Play story', tourStop: '■ Stop', dlLabel: '⬇ Case file', noteDlgTitle: 'Leave a note', notePlaceholder: 'I was there too!', notePin: 'PIN IT', noteCancel: 'CANCEL', dlTitle: 'Download the case file', dlPng: 'PNG IMAGE', dlPdf: 'PDF', dlReset: '↺ RESET LAYOUT', dlWorking: 'Developing the photos… 📸', dlFail: 'Could not create the file. Are you offline?',
+        tour1: 'Meet the Hive: five good-guy hackers and one very serious Queen.', tour2: 'The target: a professor who swore nobody could hack his website.', tour3: 'Act I: we got in… and discovered we had already passed.', tour4: 'Act II: we touched zero grades and fixed his CSS instead.', tour5: "Act III: the professor's reply. Case closed.", tour6: 'Credits. Thanks for reading. Stay curious, stay Bee. 🐝', tourEnd: 'Case closed. Thanks for watching! 🐝', secAll: '🏆 ALL SECRETS FOUND. Legend status confirmed.',
+        noteA: 'Where is the coffee??', noteB: "Don't tell the Prof.", noteC: 'Screenshot everything!', noteD: 'It was NOT a bug.', noteE: 'Bee quiet 🤫', noteF: 'Who ate my snack?',
+        hiveTitle: 'The Hive — Under Bees',
+        hiveHint: 'Click a pinned photo to open dossier',
+        m1RoleShort: 'THE BOSS',
+        m2RoleShort: 'Recon & OSINT',
+        m3RoleShort: 'Backend / SQL',
+        m4RoleShort: 'Stealth & UI Fix',
+        m5RoleShort: 'Logs & Chaos',
+        targetTitle: 'The Target — Marks Portal',
+        stampWatch: 'UNDER WATCH',
+        evidenceTag1: 'EVIDENCE #01 // POLAROID',
+        stampClassified: 'CLASSIFIED',
+        thModule: 'Module',
+        thMark: 'Raw',
+        thStatus: 'Status',
+        portalCardTitle: "The Professor's Marks Website",
+        portalCardDesc: 'Built in 2012, held together by pure caffeine and inline styles. Easy to read, impossible to scroll on mobile.',
+        clickZoom: 'Zoom →',
+        evidenceTag2: 'EVIDENCE #02 // STICKY',
+        quotesTitle: 'Legendary Teacher Quotes',
+        quote1: '“Nobody can hack my website. I wrote the HTML myself on Notepad.”',
+        quote2: '“The exam is very easy… if you memorize the entire universe before Tuesday.”',
+        evidenceTag3: 'EVIDENCE #03 // CHART',
+        stampConfirmed: 'CONFIRMED',
+        chartTitle: 'Grade Distribution (Before vs. Hidden Bonus)',
+        bar1Label: 'Raw Score Avg',
+        bar2Label: 'With Forgotten +2.5 Bonus',
+        bar3Label: 'Under Bees Team Result',
+        evidenceTag4: 'EVIDENCE #04 // RECON LOG',
+        reconTitle: 'Mission Notes: How We Analyzed It',
+        reconDesc: "Five coffees deep, we mapped the portal routes, spotted the unencrypted query endpoint, and realized the database still had last semester's bonus formula turned on. Nobody panicked — we just took screenshots and laughed for ten minutes.",
+        verdictBadge: 'FINAL DECRYPTED REPORT',
+        verdictTitle: 'The Heist Nobody Expected (Even Us)',
+        stampVerdict: 'CASE CLOSED',
+        twist1Title: 'ACT I // THE SURPRISE',
+        twist1Body: "We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula.",
+        twist2Title: 'ACT II // THE GOOD DEED',
+        twist2Body: 'Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds, and left a comment in the code: “Your site is safe now, Prof. — Under Bees.”',
+        twist3Title: 'ACT III // NEXT MORNING',
+        twist3Body: 'We logged back in the next morning and found a tiny yellow bee note at the bottom of the marks page from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”',
+        verdictFooter: 'Zero grades altered. 100% legend status achieved.',
+        clickFullStory: 'Read Full Story →',
+      },
+      ar: {
+        lockTitle: 'دخول مقيد',
+        lockSubtitle: 'ملف قضية Under Bees // الأرشيف',
+        lockDesc: 'تحفظ لوحة الأدلة هذه القصة الأسطورية لـ 5 هاكرز من الطرف الطيب. أدخل رمز المرور لفتح الأرشيف.',
+        unlockBtn: 'فتح',
+        lockError: 'رمز خاطئ! اضغط على تلميح بالأسفل إذا نسيته.',
+        hintBtn: 'تلميح؟',
+        caseHeader: 'القضية #UB-001 // عملية: العسل الحلو',
+        filterAll: 'كل الأدلة',
+        filterHive: 'الخلية (الفريق)',
+        filterTarget: 'الهدف',
+        filterClosed: 'المفاجأة',
+        stringsLabel: 'الخيوط',
+        quickTip: 'اسحب للتحريك • مرر للتكبير • حرّك الأدلة • اضغط على البطاقات',
+        fitBtn: 'ملاءمة',
+        frameHiveLabel: 'إطار 01 // الخلية',
+        frameTargetLabel: 'إطار 02 // الهدف',
+        frameAct1Label: 'إطار 03 // الفصل الأول',
+        frameAct2Label: 'إطار 04 // الفصل الثاني',
+        frameAct3Label: 'إطار 05 // الفصل الثالث',
+        nTime: 'الوقت: 23:41', nAlibi: 'حجة غياب؟', nWitness: 'شاهد؟', nConn: 'رابط؟', nNoGrades: 'لا علامات لُمست', nHttp: 'HTTP = بلا قفل 🔓', nCss: 'خطأ CSS: تم الإصلاح ✓', nBonus: 'بونص +2.5؟!', nNice: 'محاولة لطيفة.', nSemester: 'الفصل القادم؟', clipTitle: 'اختراق محلي: لا مصابين', pDb: 'قاعدة البيانات: مفتوحة', pFormula: 'المعادلة: غريبة', pLogo: 'الشعار: 10 ثوانٍ', pComment: 'تعليق في الكود', pBee: 'ملاحظة النحلة', pShots: '47 لقطة شاشة',
+        sSuspect: 'مشتبه به', sCleared: 'بريء', sGuilty: 'مذنب (في الـ CSS)', profCap: 'رد الأستاذ', profText: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', profSign: '— الأستاذ 🐝', secretsLabel: 'أسرار مكتشفة', flashLabel: 'المصباح', soundLabel: 'الصوت',
+        sec1: 'بقعة قهوة رقم 47. الطب الشرعي يؤكد: نعم، كانت القهوة الخامسة.', sec2: 'ملصق نحلة. دليل على لا شيء، لكنه لطيف جداً.', sec3: 'فلاشة مكتوب عليها «ليست دليلاً بالتأكيد». تحتوي على صور قطط.', sec4: 'بصمة على لوحة المفاتيح. تعود للأستاذ. كان يختبر موقعه بنفسه.', sec5: 'دونات مأكولة نصفها. NullSting ينكر كل شيء.',
+        frameCreditsLabel: 'إطار 06 // الشكر', filterCredits: 'الشكر', creditsTitle: 'الشكر والتقدير', credCrew: 'الفريق', credReal: 'الأسماء الحقيقية: سرّية 🤫', credStatus: 'حالة الملف: مغلق', credSolved: 'قضية محلولة', credJokes: 'نكت داخلية', credJ1: '• 5 قهوات. ربما 6.', credJ2: '• «لا أحد يستطيع اختراق موقعي.»', credJ3: '• بونص +2.5: ما زال مفعّلاً.', credJ4: '• 47 لقطة شاشة لملاحظة واحدة.', pThanks: 'ابقَ فضولياً، ابقَ نحلة', nThanksProf: 'شكراً يا أستاذ.',
+        noteAddLabel: '＋ ملاحظة', tourPlay: '▶ شغّل القصة', tourStop: '■ إيقاف', dlLabel: '⬇ ملف القضية', noteDlgTitle: 'اترك ملاحظة', notePlaceholder: 'كنت هناك أنا أيضاً!', notePin: 'ثبّتها', noteCancel: 'إلغاء', dlTitle: 'حمّل ملف القضية', dlPng: 'صورة PNG', dlPdf: 'PDF', dlReset: '↺ إعادة الترتيب', dlWorking: 'جارٍ تحميض الصور… 📸', dlFail: 'تعذّر إنشاء الملف. هل أنت غير متصل؟',
+        tour1: 'تعرّف على الخلية: خمسة هاكرز من الطرف الطيب وملكة جادة جداً.', tour2: 'الهدف: أستاذ أقسم أن لا أحد يستطيع اختراق موقعه.', tour3: 'الفصل الأول: دخلنا… واكتشفنا أننا ناجحون أصلاً.', tour4: 'الفصل الثاني: لم نلمس أي علامة، بل أصلحنا الـ CSS.', tour5: 'الفصل الثالث: رد الأستاذ. القضية مغلقة.', tour6: 'الشكر. شكراً للقراءة. ابقَ فضولياً، ابقَ نحلة. 🐝', tourEnd: 'القضية مغلقة. شكراً للمشاهدة! 🐝', secAll: '🏆 اكتشفت كل الأسرار. مرتبة الأسطورة مؤكدة.',
+        noteA: 'أين القهوة؟؟', noteB: 'لا تخبروا الأستاذ.', noteC: 'صوّروا كل شيء!', noteD: 'لم يكن خطأ برمجياً.', noteE: 'اهدؤوا 🤫', noteF: 'من أكل وجبتي؟',
+        hiveTitle: 'الخلية — Under Bees',
+        hiveHint: 'اضغط على أي صورة مثبّتة لفتح الملف',
+        m1RoleShort: 'الزعيم / القائدة',
+        m2RoleShort: 'الاستطلاع والبحث',
+        m3RoleShort: 'الباك إند وقواعد البيانات',
+        m4RoleShort: 'التخفي وإصلاح الواجهة',
+        m5RoleShort: 'السجلات والفوضى',
+        targetTitle: 'الهدف — بوابة النقاط',
+        stampWatch: 'تحت المراقبة',
+        evidenceTag1: 'دليل #01 // بولارويد',
+        stampClassified: 'سري للغاية',
+        thModule: 'المادة',
+        thMark: 'العلامة',
+        thStatus: 'الحالة',
+        portalCardTitle: 'موقع نقاط الأستاذ',
+        portalCardDesc: 'تم بناؤه عام 2012، يصمد بفضل القهوة والـ inline styles. سهل القراءة ومستحيل التصفح على الهاتف.',
+        clickZoom: 'تكبير ←',
+        evidenceTag2: 'دليل #02 // ملاحظة لاصقة',
+        quotesTitle: 'اقتباسات الأستاذ الأسطورية',
+        quote1: '«لا أحد يستطيع اختراق موقعي. كتبت الـ HTML بنفسي على Notepad.»',
+        quote2: '«الامتحان سهل جداً… إذا حفظت الكون بأكمله قبل يوم الثلاثاء.»',
+        evidenceTag3: 'دليل #03 // مخطط بياني',
+        stampConfirmed: 'مؤكد',
+        chartTitle: 'توزيع النقاط (قبل وبعد البونص المنسي)',
+        bar1Label: 'معدل العلامات الخام',
+        bar2Label: 'مع بونص +2.5 المنسي',
+        bar3Label: 'نتيجة فريق Under Bees',
+        evidenceTag4: 'دليل #04 // سجل الاستطلاع',
+        reconTitle: 'ملاحظات المهمة: كيف حللنا الموقع',
+        reconDesc: 'بعد خمسة أكواب قهوة، رسمنا خريطة المسارات واكتشفنا أن معادلة البونص من الفصل الماضي ما زالت مفعّلة في قاعدة البيانات. لم يتوتر أحد — التقطنا لقطات شاشة وضحكنا لعشر دقائق.',
+        verdictBadge: 'التقرير النهائي المفكوك التشفير',
+        verdictTitle: 'العملية التي لم يتوقعها أحد (حتى نحن)',
+        stampVerdict: 'قضية مغلقة',
+        twist1Title: 'الفصل الأول // المفاجأة',
+        twist1Body: 'تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ!',
+        twist2Title: 'الفصل الثاني // العمل الطيب',
+        twist2Body: 'بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط، وتركنا تعليقاً في الكود: «موقعك آمن الآن يا أستاذ — Under Bees.»',
+        twist3Title: 'الفصل الثالث // صباح اليوم التالي',
+        twist3Body: 'سجلنا الدخول صباح اليوم التالي فوجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
+        verdictFooter: 'صفر علامات معدّلة. 100% أسطورة خالدة.',
+        clickFullStory: 'اقرأ القصة الكاملة ←',
+      },
+    };
+
+    const modalData = {
+      'member-1': {
+        badge: 'QUEEN CELL // CLEARANCE OMEGA',
+        bg: 'bg-bee',
+        imgPlaceholder: 'images/member-1.jpg',
+        initials: 'QB',
+        en: {
+          title: 'QueenBee — The Boss',
+          role: 'Mastermind & Team Coordinator',
+          joke: '“Guys, stay quiet and professional.” — *Immediately laughs for 4 minutes straight on the voice call.*',
+          story: 'Every hive needs a queen. She organized the late-night study/recon calls, kept everyone calm when the portal flashed a 500 error, and was the one who made the golden rule: zero grades modified, just fix the CSS and leave a polite note.',
+        },
+        ar: {
+          title: 'QueenBee — القائدة',
+          role: 'العقل المدبر ومنسقة الفريق',
+          joke: '«يا شباب، كونوا هادئين ومحترفين.» — *تضحك فوراً لمدة 4 دقائق متواصلة في المكالمة.*',
+          story: 'كل خلية تحتاج إلى ملكة. نظمت مكالمات الليل، وحافظت على هدوء الجميع عندما أظهر الموقع خطأ 500، ووضعت القاعدة الذهبية: لا تعديل على أي نقطة، فقط نصلح التصميم ونترك رسالة لطيفة.',
+        },
+      },
+      'member-2': {
+        badge: 'HIVE CELL #02 // CLEARANCE ALPHA',
+        bg: 'bg-mint',
+        imgPlaceholder: 'images/member-2.jpg',
+        initials: 'CZ',
+        en: {
+          title: 'Cipher-Z',
+          role: 'Recon & OSINT Specialist',
+          joke: 'Knows the exact time the professor uploads marks just by checking the campus Wi-Fi vibe.',
+          story: 'Found every forgotten test page on the university subdomain in under 12 minutes. Turned the investigation board from an idea into a full timeline with screenshots and timestamps.',
+        },
+        ar: {
+          title: 'Cipher-Z',
+          role: 'مختص الاستطلاع والبحث',
+          joke: 'يعرف الوقت الدقيق الذي يرفع فيه الأستاذ النقاط بمجرد الإحساس بطاقة الـ Wi-Fi في الجامعة.',
+          story: 'عثر على كل صفحات التجربة المنسية في النطاق الفرعي خلال أقل من 12 دقيقة، وحوّل الفكرة إلى خط زمني كامل بالصور والتواريخ.',
+        },
+      },
+      'member-3': {
+        badge: 'HIVE CELL #03 // CLEARANCE ALPHA',
+        bg: 'bg-peach',
+        imgPlaceholder: 'images/member-3.jpg',
+        initials: 'BN',
+        en: {
+          title: 'ByteNector',
+          role: 'Backend & Database Analyst',
+          joke: '“It’s not a bug, it’s a surprise bonus column.”',
+          story: 'The first person to spot that the professor’s grading script still had last semester’s +2.5 bonus enabled — which meant the entire Under Bees squad had already passed before the mission even peaked.',
+        },
+        ar: {
+          title: 'ByteNector',
+          role: 'محلل الباك إند وقواعد البيانات',
+          joke: '«هذا ليس خطأ برمجياً، إنه عمود بونص مفاجئ.»',
+          story: 'أول من لاحظ أن سكربت حساب النقاط ما زال يفعّل بونص +2.5 من الفصل الماضي — مما يعني أن الفريق كله كان ناجحاً بالفعل.',
+        },
+      },
+      'member-4': {
+        badge: 'HIVE CELL #04 // CLEARANCE ALPHA',
+        bg: 'bg-stamp text-white',
+        imgPlaceholder: 'images/member-4.jpg',
+        initials: 'GW',
+        en: {
+          title: 'GhostWing',
+          role: 'Stealth & Emergency CSS Fixer',
+          joke: 'Refused to leave the website until the mobile horizontal scrollbar was defeated.',
+          story: 'Fixed the broken layout bug inside the portal stylesheet, flashed the Under Bees logo in the footer for exactly 10 seconds, and slipped the polite comment into the source code before logging out.',
+        },
+        ar: {
+          title: 'GhostWing',
+          role: 'مختص التخفي وإصلاح الـ CSS الطارئ',
+          joke: 'رفض مغادرة الموقع قبل القضاء على شريط التمرير الأفقي المزعج في الهاتف.',
+          story: 'أصلح مشكلة التصميم المكسورة، وأظهر شعار Under Bees في الفوتر لـ 10 ثوانٍ فقط، وترك التعليق اللطيف في الكود قبل تسجيل الخروج.',
+        },
+      },
+      'member-5': {
+        badge: 'HIVE CELL #05 // CLEARANCE ALPHA',
+        bg: 'bg-paper',
+        imgPlaceholder: 'images/member-5.jpg',
+        initials: 'NS',
+        en: {
+          title: 'NullSting',
+          role: 'Logs, Memes & Morale Officer',
+          joke: 'Took 47 screenshots of the “Nice try” bee note the next morning.',
+          story: 'Kept the team laughing at 1:00 AM, documented the whole story so nobody would forget the details, and saved the final memory archive you are reading right now.',
+        },
+        ar: {
+          title: 'NullSting',
+          role: 'السجلات والميمز ورفع المعنويات',
+          joke: 'التقط 47 لقطة شاشة لملاحظة النحلة الصفراء في صباح اليوم التالي.',
+          story: 'حافظ على ضحك الفريق الساعة 1 صباحاً، ووثّق القصة كاملة حتى لا ينسى أحد هذه الذكرى الجميلة.',
+        },
+      },
+      'target-portal': {
+        badge: 'EVIDENCE #01 // PORTAL ANALYSIS',
+        bg: 'bg-paper',
+        en: {
+          title: "The Professor's Marks Website",
+          role: 'Target System — uni-marks-portal.edu',
+          joke: 'Powered by pure nostalgia and a single 400-line PHP file.',
+          story: 'This card preserves the exact vibe of refreshing the page 100 times waiting for exam marks to drop.',
+        },
+        ar: {
+          title: 'موقع نقاط الأستاذ',
+          role: 'النظام المستهدف — uni-marks-portal.edu',
+          joke: 'يعمل بالحنين الصافي وملف PHP واحد من 400 سطر.',
+          story: 'هذه البطاقة تحفظ شعور تحديث الصفحة 100 مرة بانتظار النقاط.',
+        },
+      },
+      'target-quotes': {
+        badge: 'EVIDENCE #02 // AUDIO-LESS QUOTES',
+        bg: 'bg-bee',
+        en: {
+          title: 'Legendary Teacher Quotes',
+          role: 'Verified by 5 witnesses in the lecture hall',
+          joke: '“Nobody can hack my website. I wrote the HTML myself on Notepad.”',
+          story: 'We heard it so many times during the semester that it practically became the soundtrack of Operation: Sweet Honey. Respect to the professor though — he turned out to have a great sense of humor.',
+        },
+        ar: {
+          title: 'اقتباسات الأستاذ الأسطورية',
+          role: 'موثقة من 5 شهود داخل المدرج',
+          joke: '«لا أحد يستطيع اختراق موقعي. كتبت الـ HTML بنفسي على Notepad.»',
+          story: 'سمعنا هذه الجملة كثيراً حتى أصبحت الشعار الرسمي للعملية. كل الاحترام للأستاذ — اتضح أن لديه روح دعابة رائعة.',
+        },
+      },
+      'target-chart': {
+        badge: 'EVIDENCE #03 // ANALYTICS',
+        bg: 'bg-paper',
+        en: {
+          title: 'Grade Distribution Breakdown',
+          role: 'Before vs. Hidden Bonus Discovery',
+          joke: 'The math was mathing in our favor the whole time.',
+          story: 'When ByteNector spotted the leftover +2.5 bonus in the formula, the entire bar chart flipped green. We realized we didn’t even need a miracle — we just needed patience.',
+        },
+        ar: {
+          title: 'تحليل توزيع النقاط',
+          role: 'قبل وبعد اكتشاف البونص المنسي',
+          joke: 'الرياضيات كانت في صفنا طوال الوقت.',
+          story: 'عندما اكتشف ByteNector بونص +2.5 المتبقي في المعادلة، تحول المخطط بالكامل إلى اللون الأخضر.',
+        },
+      },
+      'target-recon': {
+        badge: 'EVIDENCE #04 // RECON LOG',
+        bg: 'bg-mint',
+        en: {
+          title: 'Mission Notes & Timeline',
+          role: '22:15 PM — 01:30 AM',
+          joke: 'Total energy drinks consumed: classified.',
+          story: 'From the first “wait, inspect element…” to finding the hidden bonus and fixing the CSS bug, every minute was pure friendship and laughter.',
+        },
+        ar: {
+          title: 'ملاحظات المهمة والخط الزمني',
+          role: '22:15 مساءً — 01:30 صباحاً',
+          joke: 'عدد مشروبات الطاقة المستهلكة: سري للغاية.',
+          story: 'من أول «لحظة، افتح inspect element…» حتى اكتشاف البونص وإصلاح الـ CSS، كانت كل دقيقة مليئة بالضحك والصداقة.',
+        },
+      },
+      'act-1': { badge: 'ACT I // THE SURPRISE', bg: 'bg-peach',
+        en: { title: 'Act I: The Surprise', role: 'Under Bees — Good-Guy Legends', joke: 'The math was mathing in our favor the whole time.', story: "We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula." },
+        ar: { title: 'الفصل الأول: المفاجأة', role: 'Under Bees — أساطير الطرف الطيب', joke: 'الرياضيات كانت في صفنا طوال الوقت.', story: 'تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ.' } },
+      'act-2': { badge: 'ACT II // THE GOOD DEED', bg: 'bg-bee',
+        en: { title: 'Act II: The Good Deed', role: 'Operation: Sweet Honey', joke: 'Zero grades touched. One CSS bug defeated.', story: 'Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds just to prove we could, and left a polite note inside the source code: “Your site is safe now, Prof. — Under Bees.”' },
+        ar: { title: 'الفصل الثاني: العمل الطيب', role: 'عملية: العسل الحلو', joke: 'صفر علامات تم لمسها. خطأ CSS واحد تم سحقه.', story: 'بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط لنثبت قدرتنا، وتركنا ملاحظة لطيفة داخل الكود: «موقعك آمن الآن يا أستاذ — Under Bees.»' } },
+      'act-3': { badge: 'ACT III // CASE CLOSED', bg: 'bg-mint',
+        en: { title: 'Act III: Next Morning', role: 'Final verdict — Operation success', joke: '“Nice try, impressive work. Keep the security report coming next semester.”', story: 'When we logged back in the next morning, the marks page had a tiny yellow bee note at the bottom from the professor himself. Zero grades altered. 100% legend status achieved.' },
+        ar: { title: 'الفصل الثالث: صباح اليوم التالي', role: 'الحكم النهائي — نجاح العملية', joke: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', story: 'وعندما سجلنا الدخول صباح اليوم التالي، وجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه. صفر علامات معدّلة. 100% أسطورة خالدة.' } },
+      'case-closed': {
+        badge: 'FINAL VERDICT // OPERATION SUCCESS',
+        bg: 'bg-paper',
+        en: {
+          title: 'Case Closed: The Full Combined Twist',
+          role: 'Under Bees — Good-Guy Legends',
+          joke: '“Nice try, impressive work. Keep the security report coming next semester.”',
+          story: '1) We bypassed the portal’s security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor’s grading formula. 2) Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds just to prove we could, and left a polite note inside the source code: “Your site is safe now, Prof. — Under Bees.” 3) When we logged back in the next morning, the marks page had a tiny yellow bee note at the bottom from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”',
+        },
+        ar: {
+          title: 'إغلاق القضية: النهاية الكاملة المضحكة',
+          role: 'Under Bees — أساطير الطرف الطيب',
+          joke: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
+          story: '1) تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ. 2) بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط لنثبت قدرتنا، وتركنا ملاحظة لطيفة داخل الكود: «موقعك آمن الآن يا أستاذ — Under Bees.» 3) وعندما سجلنا الدخول صباح اليوم التالي، وجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
+        },
+      },
+    };
+
+    // ============================================================
+    // CAMERA TRANSFORM, GRID SYNC & MINIMAP
+    // ============================================================
+    function applyCamera(smooth = false) {
+      if (smooth) {
+        world.classList.add('smooth-camera');
+        setTimeout(() => world.classList.remove('smooth-camera'), 680);
+      } else {
+        world.classList.remove('smooth-camera');
+      }
+
+      world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
+
+      // Sync creamy architectural grid to pan/zoom
+      const g1 = 40 * cam.scale;
+      const g2 = 20 * cam.scale;
+      viewport.style.backgroundSize = `${g1}px ${g1}px, ${g1}px ${g1}px, ${g2}px ${g2}px`;
+      viewport.style.backgroundPosition = `${cam.x}px ${cam.y}px, ${cam.x}px ${cam.y}px, ${cam.x}px ${cam.y}px`;
+
+      zoomResetBtn.textContent = `${Math.round(cam.scale * 100)}%`;
+      updateMiniMap();
+    }
+
+    function updateMiniMap() {
+      if (!minimapArea || !minimapViewport) return;
+      const mw = minimapArea.clientWidth;
+      const mh = minimapArea.clientHeight;
+      const sx = mw / WORLD_W;
+      const sy = mh / WORLD_H;
+
+      const vx = (-cam.x / cam.scale) * sx;
+      const vy = (-cam.y / cam.scale) * sy;
+      const vw = (window.innerWidth / cam.scale) * sx;
+      const vh = (window.innerHeight / cam.scale) * sy;
+
+      minimapViewport.style.left = `${Math.max(0, Math.min(mw - 10, vx))}px`;
+      minimapViewport.style.top = `${Math.max(0, Math.min(mh - 10, vy))}px`;
+      minimapViewport.style.width = `${Math.max(12, Math.min(mw, vw))}px`;
+      minimapViewport.style.height = `${Math.max(10, Math.min(mh, vh))}px`;
+    }
+
+    function clampScale(s) {
+      return Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+    }
+
+    function zoomAtPoint(nextScale, screenX, screenY, smooth = false) {
+      const target = clampScale(nextScale);
+      const wx = (screenX - cam.x) / cam.scale;
+      const wy = (screenY - cam.y) / cam.scale;
+      cam.scale = target;
+      cam.x = screenX - wx * cam.scale;
+      cam.y = screenY - wy * cam.scale;
+      applyCamera(smooth);
+    }
+
+    function fitBox(bx, by, bw, bh, padding = 90) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const topOffset = 88;
+      const availH = vh - topOffset;
+
+      const scaleX = (vw - padding * 2) / bw;
+      const scaleY = (availH - padding * 2) / bh;
+      cam.scale = clampScale(Math.min(scaleX, scaleY));
+      cam.x = (vw - bw * cam.scale) / 2 - bx * cam.scale;
+      cam.y = topOffset + (availH - bh * cam.scale) / 2 - by * cam.scale;
+      applyCamera(true);
+    }
+
+    function jumpTo(target) {
+      scheduleReplay(target);
+      if (target === 'all') fitBox(60, 100, 4300, 2900, 40);
+      else if (target === 'hive') fitBox(100, 120, 1180, 1000, 48);
+      else if (target === 'target') fitBox(1550, 720, 1180, 1000, 48);
+      else if (target === 'act1') fitBox(2950, 120, 960, 1000, 48);
+      else if (target === 'act2') fitBox(3300, 1320, 960, 1000, 48);
+      else if (target === 'act3') fitBox(1900, 1820, 960, 1000, 48);
+      else if (target === 'credits') fitBox(300, 1670, 960, 1000, 48);
+    }
+
+    // ============================================================
+    // SINGLE RED LINE CONNECTOR BETWEEN CHAPTERS (FRAME 1 -> 2 -> 3)
+    // ============================================================
+    function drawStrings() {
+      drawBoardStrings();
+      stringsSvg.innerHTML = '';
+      if (!stringsVisible) {
+        stringsSvg.classList.add('strings-hidden');
+        return;
+      }
+      stringsSvg.classList.remove('strings-hidden');
+
+      const ids = ['frame-hive','frame-target','frame-act1','frame-act2','frame-act3','frame-credits'];
+      const fr = ids.map((i) => document.getElementById(i));
+      if (fr.some((f) => !f)) return;
+      const segments = [];
+      const edgePt = (f, toward) => {
+        const cx = f.offsetLeft + f.offsetWidth / 2, cy = f.offsetTop + f.offsetHeight / 2;
+        const dx = toward.x - cx, dy = toward.y - cy;
+        if (Math.abs(dx) * f.offsetHeight > Math.abs(dy) * f.offsetWidth) {
+          return { x: cx + Math.sign(dx) * f.offsetWidth / 2, y: cy };
+        }
+        return { x: cx, y: cy + Math.sign(dy) * f.offsetHeight / 2 };
+      };
+      const ctr = (f) => ({ x: f.offsetLeft + f.offsetWidth / 2, y: f.offsetTop + f.offsetHeight / 2 });
+      for (let i = 0; i < fr.length - 1; i++) {
+        segments.push([edgePt(fr[i], ctr(fr[i + 1])), edgePt(fr[i + 1], ctr(fr[i]))]);
+      }
+
+      segments.forEach(([a, b]) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', a.x);
+        line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x);
+        line.setAttribute('y2', b.y);
+        line.setAttribute('class', 'yarn-path');
+        stringsSvg.appendChild(line);
+
+        [a, b].forEach((pt) => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', pt.x);
+          dot.setAttribute('cy', pt.y);
+          dot.setAttribute('r', '9');
+          dot.setAttribute('fill', '#D7263D');
+          dot.setAttribute('stroke', '#000');
+          dot.setAttribute('stroke-width', '3');
+          stringsSvg.appendChild(dot);
+        });
+      });
+    }
+
+    stringsToggle.addEventListener('click', () => {
+      stringsVisible = !stringsVisible;
+      stringsState.textContent = stringsVisible ? 'ON' : 'OFF';
+      drawStrings();
+    });
+
+    // ============================================================
+    // LOCK SCREEN
+    // ============================================================
+    const lockScreen = document.getElementById('lock-screen');
+    const passcodeInput = document.getElementById('passcode-input');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const lockError = document.getElementById('lock-error');
+    const hintBtn = document.getElementById('hint-btn');
+    const hintText = document.getElementById('hint-text');
+
+    function tryUnlock() {
+      if (passcodeInput.value.trim().toLowerCase() === 'underbees') {
+        lockScreen.classList.add('hidden');
+        sfx.stamp();
+        jumpTo('all');
+        setTimeout(drawStrings, 100);
+      } else {
+        lockError.classList.remove('hidden');
+        passcodeInput.classList.add('bg-alert/15');
+        setTimeout(() => passcodeInput.classList.remove('bg-alert/15'), 400);
+      }
+    }
+
+    unlockBtn.addEventListener('click', tryUnlock);
+    passcodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlock();
+    });
+    hintBtn.addEventListener('click', () => hintText.classList.toggle('hidden'));
+
+    // ============================================================
+    // LANGUAGE TOGGLE (EN / AR — KEEPS CANVAS GEOMETRY LOCKED!)
+    // ============================================================
+    const langToggle = document.getElementById('lang-toggle');
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      langToggle.textContent = currentLang === 'ar' ? 'EN / English' : 'AR / عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+    });
+
+    // ============================================================
+    // MODAL ZOOM VIEW (WITH CLICK VS. DRAG PROTECTION)
+    // ============================================================
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalContent = document.getElementById('modal-content');
+    const modalClose = document.getElementById('modal-close');
+
+    function openModal(key) {
+      const entry = modalData[key];
+      if (!entry) return;
+      const t = entry[currentLang];
+
+      const avatarBlock = entry.initials
+        ? `<div class="w-16 h-16 rounded-full ${entry.bg} border-[3px] border-black shadow-brutal-sm flex items-center justify-center font-mono font-extrabold text-xl shrink-0">${entry.initials}</div>`
+        : '';
+
+      modalContent.innerHTML = `
+        <div class="mb-4">
+          <span class="inline-block font-mono text-xs font-extrabold bg-black text-bee px-2.5 py-1 border-2 border-black">${entry.badge}</span>
+        </div>
+        <div class="flex items-center gap-4 mb-5">
+          ${avatarBlock}
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">${t.title}</h3>
+            <p class="font-mono text-xs sm:text-sm font-bold text-ink/75 mt-1">${t.role}</p>
+          </div>
+        </div>
+        <div class="bg-bee/60 border-[3px] border-black p-4 mb-4 shadow-brutal-sm">
+          <div class="font-mono text-[10px] font-extrabold uppercase mb-1">${currentLang === 'ar' ? 'نكتة داخلية / اقتباس' : 'INSIDE JOKE / QUOTE'}</div>
+          <p class="text-sm sm:text-base font-bold leading-snug">${t.joke}</p>
+        </div>
+        <div id="tw-story" class="typewriter bg-cream border-[3px] border-black p-4 leading-relaxed text-sm sm:text-base font-medium">${t.story}</div>
+        
+      `;
+
+      modalOverlay.classList.remove('hidden');
+      modalOverlay.classList.add('flex');
+      typewrite(t.story);
+      sfx.rustle();
+      if (key === 'act-3' || key === 'case-closed') setTimeout(() => sfx.stamp(), 250);
+    }
+
+    function closeModal() {
+      clearInterval(twTimer);
+      modalOverlay.classList.add('hidden');
+      modalOverlay.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[data-modal]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (didDrag) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        openModal(el.getAttribute('data-modal'));
+      });
+    });
+
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeDialogs(); }
+    });
+
+    // ============================================================
+    // PAN, ZOOM, TOUCH & TOOLBAR CONTROLS
+    // ============================================================
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest && e.target.closest('.pinned')) return;
+      isPanning = true;
+      didDrag = false;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      camStartX = cam.x;
+      camStartY = cam.y;
+      viewport.classList.add('is-panning');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      const dx = e.clientX - panStartX;
+      const dy = e.clientY - panStartY;
+      if (Math.hypot(dx, dy) > 5) didDrag = true;
+      cam.x = camStartX + dx;
+      cam.y = camStartY + dy;
+      applyCamera(false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isPanning) return;
+      isPanning = false;
+      viewport.classList.remove('is-panning');
+      setTimeout(() => {
+        didDrag = false;
+      }, 0);
+    });
+
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        zoomAtPoint(cam.scale * factor, e.clientX, e.clientY, false);
+      },
+      { passive: false }
+    );
+
+    let lastPinchDist = null;
+    viewport.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          if (e.target.closest && e.target.closest('.pinned')) return;
+          isPanning = true;
+          didDrag = false;
+          panStartX = e.touches[0].clientX;
+          panStartY = e.touches[0].clientY;
+          camStartX = cam.x;
+          camStartY = cam.y;
+        } else if (e.touches.length === 2) {
+          isPanning = false;
+          lastPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 1 && isPanning) {
+          const dx = e.touches[0].clientX - panStartX;
+          const dy = e.touches[0].clientY - panStartY;
+          if (Math.hypot(dx, dy) > 5) didDrag = true;
+          cam.x = camStartX + dx;
+          cam.y = camStartY + dy;
+          applyCamera(false);
+        } else if (e.touches.length === 2 && lastPinchDist) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          zoomAtPoint(cam.scale * (dist / lastPinchDist), cx, cy, false);
+          lastPinchDist = dist;
+        }
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener('touchend', () => {
+      isPanning = false;
+      lastPinchDist = null;
+      setTimeout(() => {
+        didDrag = false;
+      }, 120);
+    });
+
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpTo(btn.getAttribute('data-jump')));
+    });
+
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      zoomAtPoint(cam.scale * 1.2, window.innerWidth / 2, window.innerHeight / 2, true);
+    });
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      zoomAtPoint(cam.scale / 1.2, window.innerWidth / 2, window.innerHeight / 2, true);
+    });
+    zoomResetBtn.addEventListener('click', () => {
+      zoomAtPoint(1, window.innerWidth / 2, window.innerHeight / 2, true);
+    });
+    document.getElementById('zoom-fit').addEventListener('click', () => jumpTo('all'));
+
+    const tipClose = document.getElementById('tip-close');
+    const quickTip = document.getElementById('quick-tip');
+    if (tipClose && quickTip) {
+      tipClose.addEventListener('click', () => quickTip.classList.add('hidden'));
+    }
+
+    // RANDOM STICKY NOTES (few per board, random margin spots)
+    function scatterStickies() {
+      const colors = ['#FFC21A', '#9ED9B5', '#F5C9A0', '#FBF5E6'];
+      const keys = ['noteA','noteB','noteC','noteD','noteE','noteF'];
+      const slots = [[-40, 260],[-40, 650],[60, 850],[400, 862],[-1, 850],[-2, 300],[-3, 680]];
+      const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((p) => p[1]);
+      const pool = shuffle(keys);
+      let n = 0;
+      document.querySelectorAll('.figma-frame').forEach((frame) => {
+        const count = Math.random() < 0.5 ? 1 : 2;
+        shuffle(slots).slice(0, count).forEach(([x, y]) => {
+          const note = document.createElement('div');
+          const key = pool[n++ % pool.length];
+          note.className = 'sticky-note rtl-text';
+          note.setAttribute('data-i18n', key);
+          note.textContent = i18n[currentLang][key];
+          note.style.left = (x === -1 ? frame.offsetWidth - 190 : x === -2 ? frame.offsetWidth - 110 : x === -3 ? frame.offsetWidth - 110 : x) + 'px';
+          note.style.top = y + 'px';
+          note.style.background = colors[Math.floor(Math.random() * colors.length)];
+          note.style.transform = `rotate(${(Math.random() * 14 - 7).toFixed(1)}deg)`;
+          frame.appendChild(note);
+        });
+      });
+    }
+
+    // ============================================================
+    // PINNED EVIDENCE: random jitter + red strings between items
+    // ============================================================
+    const boardLinks = {
+      'scatter-frame-hive': [['node-boss','node-m2'],['node-boss','node-m3'],['node-boss','node-m4'],['node-boss','node-m5'],['node-m2','h-clip'],['h-clip','node-m3'],['node-m2','h-n1'],['h-n1','node-boss'],['node-boss','h-n2'],['node-m2','h-n3'],['node-m4','h-n4'],['h-n4','node-m5'],['node-m4','h-n5']],
+      'scatter-frame-target': [['t-portal','t-quotes'],['t-portal','t-chart'],['t-quotes','t-recon'],['t-chart','t-recon'],['t-portal','t-n1'],['t-n1','t-quotes'],['t-chart','t-n2'],['t-recon','t-n3']],
+      'scatter-frame-act1': [['a1-p','frame-act1-card'],['frame-act1-card','a1-n1'],['frame-act1-card','a1-n2'],['frame-act1-card','a1-p2']],
+      'scatter-frame-act2': [['a2-p','frame-act2-card'],['frame-act2-card','a2-n1'],['frame-act2-card','a2-n2'],['frame-act2-card','a2-p2']],
+      'scatter-frame-credits': [['c-crew','c-stamp'],['c-crew','c-thanks'],['c-stamp','c-jokes'],['c-jokes','c-n2'],['c-crew','c-n1'],['c-thanks','c-n1']],
+      'scatter-frame-act3': [['a3-p','frame-act3-card'],['frame-act3-card','a3-n1'],['frame-act3-card','a3-n2'],['frame-act3-card','a3-p2'],['frame-act3-card','a3-frame']],
+    };
+
+    function jitterBoards() {
+      const rnd = (n) => (Math.random() * 2 - 1) * n;
+      document.querySelectorAll('.pinned').forEach((el) => {
+        const sv = ubPos[el.id];
+        if (sv) {
+          el.dataset.x = sv[0]; el.dataset.y = sv[1];
+          el.style.left = sv[0] + 'px';
+          el.style.top = sv[1] + 'px';
+          el.style.setProperty('--r', parseFloat(el.dataset.r) + 'deg');
+          return;
+        }
+        el.style.left = (parseFloat(el.dataset.x) + rnd(12)).toFixed(0) + 'px';
+        el.style.top = (parseFloat(el.dataset.y) + rnd(12)).toFixed(0) + 'px';
+        el.style.setProperty('--r', (parseFloat(el.dataset.r) + rnd(2)).toFixed(1) + 'deg');
+      });
+    }
+
+    function drawBoardStrings() {
+      const ns = 'http://www.w3.org/2000/svg';
+      Object.entries(boardLinks).forEach(([cid, links]) => {
+        const c = document.getElementById(cid);
+        if (!c) return;
+        let svg = c.querySelector('.board-svg');
+        if (!svg) {
+          svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('class', 'board-svg');
+          c.prepend(svg);
+        }
+        svg.innerHTML = '';
+        svg.style.display = stringsVisible ? 'block' : 'none';
+        if (!stringsVisible) return;
+        links.forEach(([a, b]) => {
+          const ea = document.getElementById(a);
+          const eb = document.getElementById(b);
+          if (!ea || !eb) return;
+          const x1 = ea.offsetLeft + ea.offsetWidth / 2, y1 = ea.offsetTop + 8;
+          const x2 = eb.offsetLeft + eb.offsetWidth / 2, y2 = eb.offsetTop + 8;
+          const sag = Math.min(70, Math.hypot(x2 - x1, y2 - y1) * 0.12);
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 + sag} ${x2} ${y2}`);
+          path.setAttribute('class', 'board-yarn');
+          svg.appendChild(path);
+        });
+      });
+    }
+
+    // ============================================================
+    // SOUND (synthesized, no files) + MUTE
+    // ============================================================
+    let audioCtx = null;
+    let soundOn = true;
+    try { if (localStorage.getItem('ub-sound') === 'off') soundOn = false; } catch (e) {}
+    function actx() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function noiseBurst(dur, freq, vol) {
+      if (!soundOn) return;
+      const c = actx(); if (!c) return;
+      const n = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, n, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+      const g = c.createGain(); g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+    }
+    function tone(f0, f1, dur, vol, type) {
+      if (!soundOn) return;
+      const c = actx(); if (!c) return;
+      const o = c.createOscillator(); o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), c.currentTime + dur);
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur);
+    }
+    const sfx = {
+      rustle: () => noiseBurst(0.22, 3200, 0.3),
+      stamp: () => { tone(110, 38, 0.28, 0.5); noiseBurst(0.06, 900, 0.3); },
+      soft: () => tone(140, 60, 0.12, 0.12),
+      found: () => { tone(660, 660, 0.1, 0.22, 'triangle'); setTimeout(() => tone(880, 880, 0.16, 0.22, 'triangle'), 110); },
+    };
+    const soundState = document.getElementById('sound-state');
+    soundState.textContent = soundOn ? 'ON' : 'OFF';
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundState.textContent = soundOn ? 'ON' : 'OFF';
+      try { localStorage.setItem('ub-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+      if (soundOn) sfx.found();
+    });
+    document.querySelectorAll('.polaroid.clickable').forEach((el) => el.addEventListener('mouseenter', () => sfx.soft()));
+
+    // ============================================================
+    // CURSOR FLASHLIGHT
+    // ============================================================
+    const flash = document.getElementById('flashlight');
+    const flashState = document.getElementById('flash-state');
+    function moveLight(x, y) { flash.style.setProperty('--mx', x + 'px'); flash.style.setProperty('--my', y + 'px'); }
+    window.addEventListener('mousemove', (e) => moveLight(e.clientX, e.clientY));
+    window.addEventListener('touchstart', (e) => moveLight(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    window.addEventListener('touchmove', (e) => moveLight(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    document.getElementById('flash-toggle').addEventListener('click', () => {
+      flash.classList.toggle('off');
+      flashState.textContent = flash.classList.contains('off') ? 'OFF' : 'ON';
+    });
+
+    // ============================================================
+    // PIN DROP + SELF-DRAWING STRINGS (replayed on every camera jump)
+    // ============================================================
+    const frameOf = { hive: 'frame-hive', target: 'frame-target', act1: 'frame-act1', act2: 'frame-act2', act3: 'frame-act3', credits: 'frame-credits' };
+    let replayTimer = null;
+    function replayBoard(fid) {
+      const fr = document.getElementById(fid);
+      if (!fr) return;
+      const pins = fr.querySelectorAll('.pinned');
+      pins.forEach((el, i) => {
+        el.classList.remove('dropping');
+        void el.offsetWidth;
+        el.style.animationDelay = (i * 70) + 'ms';
+        el.classList.add('dropping');
+      });
+      fr.querySelectorAll('.board-yarn').forEach((p, i) => {
+        const L = p.getTotalLength();
+        p.style.transition = 'none';
+        p.style.strokeDasharray = L;
+        p.style.strokeDashoffset = L;
+        void p.getBoundingClientRect();
+        p.style.transition = `stroke-dashoffset .8s ease ${pins.length * 70 + i * 90}ms`;
+        p.style.strokeDashoffset = 0;
+      });
+    }
+    function scheduleReplay(target) {
+      clearTimeout(replayTimer);
+      replayTimer = setTimeout(() => {
+        if (target === 'all') {
+          Object.values(frameOf).forEach(replayBoard);
+          stringsSvg.querySelectorAll('.yarn-path').forEach((l, i) => {
+            const L = l.getTotalLength();
+            l.style.transition = 'none';
+            l.style.strokeDasharray = L;
+            l.style.strokeDashoffset = L;
+            void l.getBoundingClientRect();
+            l.style.transition = `stroke-dashoffset 1.2s ease ${600 + i * 250}ms`;
+            l.style.strokeDashoffset = 0;
+          });
+        } else if (frameOf[target]) {
+          replayBoard(frameOf[target]);
+        }
+      }, 400);
+    }
+
+    // ============================================================
+    // TYPEWRITER POPUP TEXT
+    // ============================================================
+    let twTimer = null;
+    function typewrite(text) {
+      clearInterval(twTimer);
+      const el = document.getElementById('tw-story');
+      if (!el) return;
+      const chars = Array.from(text);
+      const step = Math.max(1, Math.ceil(chars.length / 150));
+      let i = 0;
+      el.textContent = '';
+      el.classList.add('tw-cursor');
+      const finish = () => { clearInterval(twTimer); el.textContent = text; el.classList.remove('tw-cursor'); };
+      el.addEventListener('click', finish, { once: true });
+      twTimer = setInterval(() => {
+        i += step;
+        el.textContent = chars.slice(0, i).join('');
+        if (i >= chars.length) finish();
+      }, 16);
+    }
+
+    // ============================================================
+    // HIDDEN EVIDENCE (SECRETS)
+    // ============================================================
+    const secretDefs = [
+      ['scatter-frame-hive', 10, 725, '☕', 'sec1', -12],
+      ['scatter-frame-target', 1030, 725, '🐝', 'sec2', 8],
+      ['scatter-frame-act1', 800, 300, '🔌', 'sec3', -6],
+      ['scatter-frame-act2', 790, 380, '👣', 'sec4', 10],
+      ['scatter-frame-act3', 800, 420, '🍩', 'sec5', -8],
+    ];
+    let secretsFound = 0;
+    let toastTimer = null;
+    function showToast(msg, ms) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 3400);
+    }
+    function initSecrets() {
+      secretDefs.forEach(([cid, x, y, emo, key, r]) => {
+        const c = document.getElementById(cid);
+        if (!c) return;
+        const d = document.createElement('div');
+        d.className = 'secret';
+        d.textContent = emo;
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        d.style.transform = `rotate(${r}deg)`;
+        d.addEventListener('click', (e) => {
+          if (didDrag) return;
+          e.stopPropagation();
+          if (d.classList.contains('found')) { showToast(i18n[currentLang][key]); return; }
+          d.classList.add('found');
+          secretsFound++;
+          document.getElementById('secret-count').textContent = secretsFound;
+          sfx.found();
+          showToast(i18n[currentLang][key]);
+          if (secretsFound === secretDefs.length) setTimeout(() => { showToast(i18n[currentLang].secAll, 4800); sfx.stamp(); }, 2400);
+        });
+        c.appendChild(d);
+      });
+    }
+
+    // ============================================================
+    // DRAGGABLE EVIDENCE (strings follow) + saved layout
+    // ============================================================
+    let ubPos = {};
+    try { ubPos = JSON.parse(localStorage.getItem('ub-pos') || '{}'); } catch (e) {}
+    function savePos() { try { localStorage.setItem('ub-pos', JSON.stringify(ubPos)); } catch (e) {} }
+    let drag = null;
+    let dragRaf = false;
+    world.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      const el = e.target.closest && e.target.closest('.pinned');
+      if (!el) return;
+      drag = { el, sx: e.clientX, sy: e.clientY, ox: parseFloat(el.style.left) || 0, oy: parseFloat(el.style.top) || 0, moved: false, id: e.pointerId };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = (e.clientX - drag.sx) / cam.scale;
+      const dy = (e.clientY - drag.sy) / cam.scale;
+      if (!drag.moved && Math.hypot(dx * cam.scale, dy * cam.scale) < 5) return;
+      if (!drag.moved) { drag.moved = true; didDrag = true; drag.el.classList.add('dragging'); }
+      const sc = drag.el.parentElement;
+      const x = Math.max(-60, Math.min(sc.clientWidth - 90, drag.ox + dx));
+      const y = Math.max(-40, Math.min(sc.clientHeight - 60, drag.oy + dy));
+      drag.el.style.left = x + 'px';
+      drag.el.style.top = y + 'px';
+      drag.el.dataset.x = x; drag.el.dataset.y = y;
+      if (!dragRaf) { dragRaf = true; requestAnimationFrame(() => { dragRaf = false; drawBoardStrings(); }); }
+    });
+    function endDrag(e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const d = drag; drag = null;
+      d.el.classList.remove('dragging');
+      if (d.moved) {
+        ubPos[d.el.id] = [Math.round(parseFloat(d.el.style.left)), Math.round(parseFloat(d.el.style.top))];
+        savePos();
+        sfx.soft();
+        setTimeout(() => { didDrag = false; }, 120);
+      }
+    }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    // ============================================================
+    // LEAVE A NOTE (saved in the visitor's browser)
+    // ============================================================
+    let ubNotes = [];
+    try { ubNotes = JSON.parse(localStorage.getItem('ub-notes') || '[]'); } catch (e) {}
+    function saveNotes() { try { localStorage.setItem('ub-notes', JSON.stringify(ubNotes)); } catch (e) {} }
+    function makeNoteEl(n) {
+      const c = document.getElementById(n.cid);
+      if (!c) return null;
+      const el = document.createElement('div');
+      el.id = n.id;
+      el.className = 'pinned sticky-note user-note rtl-text';
+      el.dataset.x = n.x; el.dataset.y = n.y; el.dataset.r = n.r;
+      el.style.background = n.color;
+      el.textContent = n.text;
+      el.title = 'Double-click to remove';
+      el.addEventListener('dblclick', () => {
+        el.remove();
+        ubNotes = ubNotes.filter((x) => x.id !== n.id);
+        delete ubPos[n.id];
+        saveNotes(); savePos(); drawBoardStrings();
+      });
+      c.appendChild(el);
+      return el;
+    }
+    function initExtras() {
+      ubNotes.forEach(makeNoteEl);
+      const sd = document.getElementById('solved-date');
+      if (sd) sd.textContent = '📅 ' + new Date().toLocaleDateString();
+    }
+    const noteDlg = document.getElementById('note-dialog');
+    const dlDlg = document.getElementById('dl-dialog');
+    let noteColor = '#FFC21A';
+    function openDlg(d) { d.classList.remove('hidden'); d.classList.add('flex'); }
+    function closeDialogs() { [noteDlg, dlDlg].forEach((d) => { d.classList.add('hidden'); d.classList.remove('flex'); }); }
+    document.getElementById('note-btn').addEventListener('click', () => {
+      const ta = document.getElementById('note-text');
+      ta.value = '';
+      ta.placeholder = i18n[currentLang].notePlaceholder;
+      openDlg(noteDlg);
+      setTimeout(() => ta.focus(), 50);
+    });
+    document.querySelectorAll('#note-colors button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#note-colors button').forEach((x) => x.classList.remove('sw-sel'));
+      b.classList.add('sw-sel');
+      noteColor = b.dataset.color;
+    }));
+    document.getElementById('note-cancel').addEventListener('click', closeDialogs);
+    document.getElementById('note-pin').addEventListener('click', () => {
+      const text = document.getElementById('note-text').value.trim();
+      if (!text) return;
+      if (ubNotes.length >= 24) ubNotes.shift();
+      const cx = (window.innerWidth / 2 - cam.x) / cam.scale;
+      const cy = (window.innerHeight / 2 - cam.y) / cam.scale;
+      let best = null, bd = 1e12;
+      document.querySelectorAll('.figma-frame').forEach((f) => {
+        const d = Math.hypot(f.offsetLeft + f.offsetWidth / 2 - cx, f.offsetTop + f.offsetHeight / 2 - cy);
+        if (d < bd) { bd = d; best = f; }
+      });
+      const sc = best.querySelector('.scatter');
+      const ox = best.offsetLeft + best.clientLeft + sc.offsetLeft;
+      const oy = best.offsetTop + best.clientTop + sc.offsetTop;
+      const x = Math.round(Math.max(10, Math.min(sc.clientWidth - 170, cx - ox - 75 + (Math.random() * 60 - 30))));
+      const y = Math.round(Math.max(10, Math.min(sc.clientHeight - 90, cy - oy - 40 + (Math.random() * 60 - 30))));
+      const n = { id: 'u-n' + Date.now(), cid: sc.id, x, y, r: Math.round(Math.random() * 12 - 6), color: noteColor, text };
+      ubNotes.push(n); saveNotes();
+      const el = makeNoteEl(n);
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.setProperty('--r', n.r + 'deg');
+      el.classList.add('dropping');
+      sfx.rustle();
+      closeDialogs();
+    });
+
+    // ============================================================
+    // GUIDED TOUR ("Play the story")
+    // ============================================================
+    const tourSteps = [['hive', 'tour1'], ['target', 'tour2'], ['act1', 'tour3'], ['act2', 'tour4'], ['act3', 'tour5'], ['credits', 'tour6']];
+    let tourOn = false, tourIdx = 0, tourTimer = null, tourType = null;
+    const tourCap = document.getElementById('tour-caption');
+    const tourLbl = document.getElementById('tour-label');
+    function setTourLabel() {
+      const k = tourOn ? 'tourStop' : 'tourPlay';
+      tourLbl.setAttribute('data-i18n', k);
+      tourLbl.textContent = i18n[currentLang][k];
+    }
+    function tourCaption(text) {
+      clearInterval(tourType);
+      const chars = Array.from(text);
+      let i = 0;
+      tourCap.classList.remove('hidden');
+      tourCap.textContent = '';
+      tourType = setInterval(() => {
+        i++;
+        tourCap.textContent = chars.slice(0, i).join('');
+        if (i >= chars.length) clearInterval(tourType);
+      }, 28);
+    }
+    function tourStep() {
+      if (!tourOn) return;
+      if (tourIdx >= tourSteps.length) { stopTour(true); return; }
+      const [t, k] = tourSteps[tourIdx++];
+      jumpTo(t);
+      sfx.rustle();
+      tourCaption(i18n[currentLang][k]);
+      tourTimer = setTimeout(tourStep, 7500);
+    }
+    function startTour() {
+      closeModal(); closeDialogs();
+      tourOn = true; tourIdx = 0; setTourLabel(); tourStep();
+    }
+    function stopTour(done) {
+      tourOn = false;
+      clearTimeout(tourTimer); clearInterval(tourType);
+      tourCap.classList.add('hidden');
+      setTourLabel();
+      if (done) { showToast(i18n[currentLang].tourEnd, 4500); sfx.stamp(); }
+    }
+    document.getElementById('tour-btn').addEventListener('click', () => (tourOn ? stopTour(false) : startTour()));
+    ['mousedown', 'wheel', 'touchstart'].forEach((ev) => viewport.addEventListener(ev, () => { if (tourOn) stopTour(false); }, { passive: true }));
+
+    // ============================================================
+    // BEE SWARM EASTER EGG (type "bee" or click the logo 5 times)
+    // ============================================================
+    sfx.buzz = () => {
+      if (!soundOn) return;
+      const c = actx(); if (!c) return;
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 190;
+      const l = c.createOscillator(); l.frequency.value = 30;
+      const lg = c.createGain(); lg.gain.value = 22;
+      l.connect(lg); lg.connect(o.frequency);
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.07, c.currentTime + 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 5);
+      o.connect(f); f.connect(g); g.connect(c.destination);
+      o.start(); l.start(); o.stop(c.currentTime + 5.2); l.stop(c.currentTime + 5.2);
+    };
+    function swarm() {
+      sfx.buzz();
+      const vh = () => (Math.random() * 80 + 5).toFixed(0) + 'vh';
+      for (let i = 0; i < 22; i++) {
+        const b = document.createElement('div');
+        b.className = 'bee-fly';
+        b.textContent = '🐝';
+        ['--y0', '--y1', '--y2', '--y3', '--y4'].forEach((v) => b.style.setProperty(v, vh()));
+        b.style.fontSize = (18 + Math.random() * 22).toFixed(0) + 'px';
+        b.style.animationDuration = (5 + Math.random() * 4).toFixed(1) + 's';
+        b.style.animationDelay = (Math.random() * 1.6).toFixed(2) + 's';
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 11500);
+      }
+    }
+    let beeBuf = '';
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (!e.key || e.key.length !== 1) return;
+      beeBuf = (beeBuf + e.key.toLowerCase()).slice(-3);
+      if (beeBuf === 'bee') { beeBuf = ''; swarm(); }
+    });
+    let logoClicks = 0, logoTimer = null;
+    document.getElementById('logo-click').addEventListener('click', () => {
+      logoClicks++;
+      clearTimeout(logoTimer);
+      logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+      if (logoClicks >= 5) { logoClicks = 0; swarm(); }
+    });
+
+    // ============================================================
+    // DOWNLOAD THE CASE FILE (PNG / PDF) + RESET LAYOUT
+    // ============================================================
+    const H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    const loadedScripts = {};
+    function loadScript(src) {
+      if (loadedScripts[src]) return loadedScripts[src];
+      loadedScripts[src] = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = src; sc.onload = res;
+        sc.onerror = () => { delete loadedScripts[src]; rej(new Error('load failed')); };
+        document.head.appendChild(sc);
+      });
+      return loadedScripts[src];
+    }
+    async function captureBoard() {
+      await loadScript(H2C);
+      return window.html2canvas(document.getElementById('canvas-world'), {
+        backgroundColor: '#F3E9D2', scale: 0.6, width: 4400, height: 3000,
+        windowWidth: 4400, windowHeight: 3000, logging: false, useCORS: true,
+        onclone: (doc) => {
+          const w = doc.getElementById('canvas-world');
+          w.style.transform = 'none'; w.style.transition = 'none';
+          doc.querySelectorAll('.hover-stamp').forEach((x) => { x.style.opacity = 0; });
+        },
+      });
+    }
+    async function downloadCase(kind) {
+      closeDialogs();
+      showToast(i18n[currentLang].dlWorking, 60000);
+      try {
+        const canvas = await captureBoard();
+        if (kind === 'pdf') {
+          await loadScript(JSPDF);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [canvas.width, canvas.height] });
+          pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, canvas.width, canvas.height);
+          pdf.save('under-bees-case-file.pdf');
+        } else {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = 'under-bees-case-file.png';
+          a.click();
+        }
+        document.getElementById('toast').classList.add('hidden');
+        sfx.stamp();
+      } catch (err) {
+        showToast(i18n[currentLang].dlFail, 5000);
+      }
+    }
+    document.getElementById('dl-btn').addEventListener('click', () => openDlg(dlDlg));
+    document.getElementById('dl-close').addEventListener('click', closeDialogs);
+    document.getElementById('dl-png').addEventListener('click', () => downloadCase('png'));
+    document.getElementById('dl-pdf').addEventListener('click', () => downloadCase('pdf'));
+    document.getElementById('dl-reset').addEventListener('click', () => {
+      try { localStorage.removeItem('ub-pos'); } catch (e) {}
+      location.reload();
+    });
+
+    // Init
+    window.addEventListener('resize', () => updateMiniMap());
+    window.addEventListener('load', () => {
+      initExtras();
+      jitterBoards();
+      initSecrets();
+      jumpTo('all');
+      drawStrings();
+    });
+  </script>
+</body>
+</html>
