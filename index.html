@@ -209,7 +209,7 @@
       background: #D7263D;
       border: 3px solid #000;
       box-shadow: 2px 3px 0px #000;
-      position: relative;
+      position: absolute;
     }
     .pin::after {
       content: '';
@@ -395,6 +395,17 @@
       100% { transform: translate(110vw, var(--y4)) rotate(6deg); }
     }
     .bee-fly { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; animation: beeFly linear both; }
+
+    @media (max-width: 767px) {
+      header.collapsed #hdr-nav, header.collapsed #hdr-tools { display: none; }
+      #quick-tip { top: 96px; }
+    }
+    [data-modal]:focus-visible, .secret:focus-visible, button:focus-visible { outline: 3px solid #D7263D; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      .pinned.dropping { animation: none !important; }
+      .bee-fly { display: none; }
+      .pinned, .secret { transition: none !important; }
+    }
   </style>
 </head>
 <body class="font-sans antialiased">
@@ -521,8 +532,9 @@
         </div>
       </div>
 
+      <button id="menu-toggle" aria-expanded="false" aria-label="Menu" class="md:hidden ml-auto bg-bee text-black border-[2.5px] border-black px-3 py-1 font-mono text-sm font-extrabold shadow-brutal-sm cursor-pointer brutal-click">☰</button>
       <!-- Camera Jump Pills -->
-      <nav class="flex flex-wrap items-center gap-1.5 order-3 lg:order-2 w-full lg:w-auto justify-start lg:justify-center">
+      <nav id="hdr-nav" class="flex flex-wrap items-center gap-1.5 order-3 lg:order-2 w-full lg:w-auto justify-start lg:justify-center">
         <button data-jump="all" class="jump-pill bg-ink text-white border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterAll">
           All Evidence
         </button>
@@ -539,7 +551,7 @@
       </nav>
 
       <!-- Utility Toggles -->
-      <div class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
+      <div id="hdr-tools" class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
         <button
           id="strings-toggle"
           class="bg-alert text-white border-[2.5px] border-black px-2.5 py-1 font-mono text-[11px] font-extrabold shadow-brutal-sm cursor-pointer brutal-click"
@@ -570,7 +582,7 @@
        ============================================================ -->
   <div
     id="quick-tip"
-    class="fixed top-[88px] sm:top-[76px] left-1/2 -translate-x-1/2 z-30 brutal-box-sm bg-bee px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] sm:text-xs font-extrabold whitespace-nowrap"
+    class="fixed top-[88px] sm:top-[76px] left-1/2 -translate-x-1/2 z-30 brutal-box-sm bg-bee px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] sm:text-xs font-extrabold sm:whitespace-nowrap max-w-[92vw]"
   >
     <span data-i18n="quickTip">Drag to pan • Scroll to zoom • Click cards to inspect</span>
     <button id="tip-close" class="bg-black text-bee px-1.5 leading-tight cursor-pointer" aria-label="Dismiss tip">×</button>
@@ -642,7 +654,7 @@
         </div>
       </div>
 
-      <div id="frame-target" class="figma-frame" style="left: 1550px; top: 750px; width: 1180px; height: 960px;">
+      <div id="frame-target" class="figma-frame" style="left: 1550px; top: 750px; width: 1180px; height: 1040px;">
         <div class="figma-frame-label" data-i18n="frameTargetLabel">FRAME 02 // THE TARGET</div>
         <div class="board-pin" style="top: 22px; left: 22px;"></div>
         <div class="board-pin" style="top: 22px; right: 22px;"></div>
@@ -653,7 +665,7 @@
             <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="targetTitle">The Target — Marks Portal</h2>
             <span class="stamp text-stamp text-sm" data-i18n="stampWatch">UNDER WATCH</span>
           </div>
-          <div class="scatter" id="scatter-frame-target" style="height: 790px;">
+          <div class="scatter" id="scatter-frame-target" style="height: 870px;">
 <article id="t-portal" data-modal="target-portal" data-x="10" data-y="10" data-r="-2" style="width:540px" class="pinned clickable card-clickable brutal-box bg-paper p-5 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="flex items-center justify-between mb-3">
@@ -739,8 +751,8 @@
               </p>
               <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
             </article>
-<div id="t-n1" class="pinned sticky-note rtl-text" data-x="520" data-y="350" data-r="-6" data-i18n="nConn" style="background:#FFC21A">CONNECTION?</div>
-<div id="t-n2" class="pinned sticky-note rtl-text" data-x="470" data-y="735" data-r="-4" data-i18n="nHttp" style="background:#F5C9A0">HTTP = NO LOCK 🔓</div>
+<div id="t-n1" class="pinned sticky-note rtl-text" data-x="580" data-y="300" data-r="-6" data-i18n="nConn" style="background:#FFC21A">CONNECTION?</div>
+<div id="t-n2" class="pinned sticky-note rtl-text" data-x="640" data-y="800" data-r="-4" data-i18n="nHttp" style="background:#F5C9A0">HTTP = NO LOCK 🔓</div>
 <div id="t-n3" class="pinned sticky-note rtl-text" data-x="880" data-y="350" data-r="5" data-i18n="nAlibi" style="background:#9ED9B5">ALIBI?</div>
           </div>
         </div>
@@ -758,7 +770,7 @@
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
           <div class="scatter" id="scatter-frame-act1" style="height: 790px;">
-<article id="frame-act1-card" data-modal="act-1" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-peach p-8 cursor-pointer rtl-text">
+<article id="frame-act1-card" data-modal="act-1" data-x="60" data-y="210" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-peach p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">😮</div>
               <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist1Body">We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula.</p>
@@ -793,7 +805,7 @@
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
           <div class="scatter" id="scatter-frame-act2" style="height: 790px;">
-<article id="frame-act2-card" data-modal="act-2" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-bee p-8 cursor-pointer rtl-text">
+<article id="frame-act2-card" data-modal="act-2" data-x="60" data-y="210" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-bee p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">🎨</div>
               <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist2Body">Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds, and left a comment in the code: “Your site is safe now, Prof. — Under Bees.”</p>
@@ -816,7 +828,7 @@
         </div>
       </div>
 
-      <div id="frame-act3" class="figma-frame" style="left: 1900px; top: 1850px; width: 960px; height: 960px;">
+      <div id="frame-act3" class="figma-frame" style="left: 1900px; top: 1900px; width: 960px; height: 1040px;">
         <div class="figma-frame-label" data-i18n="frameAct3Label">FRAME 05 // ACT III</div>
         <div class="board-pin" style="top: 22px; left: 22px;"></div>
         <div class="board-pin" style="top: 22px; right: 22px;"></div>
@@ -827,8 +839,8 @@
             <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist3Title">ACT III // NEXT MORNING</h2>
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
-          <div class="scatter" id="scatter-frame-act3" style="height: 790px;">
-<article id="frame-act3-card" data-modal="act-3" data-x="60" data-y="170" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-mint p-8 cursor-pointer rtl-text">
+          <div class="scatter" id="scatter-frame-act3" style="height: 870px;">
+<article id="frame-act3-card" data-modal="act-3" data-x="60" data-y="200" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-mint p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">🐝</div>
               <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist3Body">We logged back in the next morning and found a tiny yellow bee note at the bottom of the marks page from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”</p>
@@ -840,7 +852,7 @@
               <div class="photo-box" style="background:#FFC21A"><span>📝</span><b class="qmark">?</b></div>
               <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pBee">BEE NOTE</div>
             </div>
-<div id="a3-frame" class="pinned prof-frame rtl-text" data-x="250" data-y="615" data-r="2" style="width:380px">
+<div id="a3-frame" class="pinned prof-frame rtl-text" data-x="250" data-y="670" data-r="2" style="width:380px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="prof-matte typewriter">
                 <div class="text-[10px] tracking-widest" data-i18n="profCap">THE PROFESSOR'S REPLY</div>
@@ -848,9 +860,9 @@
                 <div class="text-right mt-2 text-sm" data-i18n="profSign">— The Prof. 🐝</div>
               </div>
             </div>
-            <div id="a3-n1" class="pinned sticky-note rtl-text" data-x="650" data-y="70" data-r="6" data-i18n="nNice" style="background:#FBF5E6">NICE TRY.</div>
-<div id="a3-n2" class="pinned sticky-note rtl-text" data-x="650" data-y="650" data-r="-4" data-i18n="nSemester" style="background:#F5C9A0">NEXT SEMESTER?</div>
-<div id="a3-p2" class="pinned polaroid rtl-text" data-x="50" data-y="610" data-r="3" style="width:150px">
+            <div id="a3-n1" class="pinned sticky-note rtl-text" data-x="650" data-y="80" data-r="6" data-i18n="nNice" style="background:#FBF5E6">NICE TRY.</div>
+<div id="a3-n2" class="pinned sticky-note rtl-text" data-x="650" data-y="700" data-r="-4" data-i18n="nSemester" style="background:#F5C9A0">NEXT SEMESTER?</div>
+<div id="a3-p2" class="pinned polaroid rtl-text" data-x="50" data-y="660" data-r="3" style="width:150px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="photo-box" style="background:#9ED9B5"><span>📸</span><b class="qmark">?</b></div>
               <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pShots">47 SCREENSHOTS</div>
@@ -927,10 +939,10 @@
     </div>
     <div id="minimap-area" class="relative w-full bg-cream border-2 border-black overflow-hidden" style="height: 126px;">
       <button data-jump="hive" class="absolute bg-bee border border-black cursor-pointer hover:brightness-95" style="left: 2.27%; top: 5.00%; width: 26.82%; height: 32.00%;" title="Jump to hive"></button>
-      <button data-jump="target" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 35.23%; top: 25.00%; width: 26.82%; height: 32.00%;" title="Jump to target"></button>
+      <button data-jump="target" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 35.23%; top: 25.00%; width: 26.82%; height: 34.67%;" title="Jump to target"></button>
       <button data-jump="act1" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 67.05%; top: 5.00%; width: 21.82%; height: 32.00%;" title="Jump to act1"></button>
       <button data-jump="act2" class="absolute bg-bee border border-black cursor-pointer hover:brightness-95" style="left: 75.00%; top: 45.00%; width: 21.82%; height: 32.00%;" title="Jump to act2"></button>
-      <button data-jump="act3" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 43.18%; top: 61.67%; width: 21.82%; height: 32.00%;" title="Jump to act3"></button>
+      <button data-jump="act3" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 43.18%; top: 63.33%; width: 21.82%; height: 34.67%;" title="Jump to act3"></button>
       <button data-jump="credits" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 6.82%; top: 56.67%; width: 21.82%; height: 32%;" title="Jump to Credits"></button>
       <!-- Current Viewport Indicator -->
       <div id="minimap-viewport"></div>
@@ -1419,11 +1431,15 @@
     function fitBox(bx, by, bw, bh, padding = 90) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const topOffset = 88;
-      const availH = vh - topOffset;
+      const hdr = document.querySelector('header > div');
+      const topOffset = hdr ? hdr.getBoundingClientRect().bottom + 12 : 88;
+      const bottomReserve = vw < 640 ? 64 : 0;
+      const availH = vh - topOffset - bottomReserve;
+      const padX = vw < 640 ? Math.min(padding, 10) : padding;
+      const padY = vw < 640 ? Math.min(padding, 10) : padding;
 
-      const scaleX = (vw - padding * 2) / bw;
-      const scaleY = (availH - padding * 2) / bh;
+      const scaleX = (vw - padX * 2) / bw;
+      const scaleY = (availH - padY * 2) / bh;
       cam.scale = clampScale(Math.min(scaleX, scaleY));
       cam.x = (vw - bw * cam.scale) / 2 - bx * cam.scale;
       cam.y = topOffset + (availH - bh * cam.scale) / 2 - by * cam.scale;
@@ -1434,10 +1450,10 @@
       scheduleReplay(target);
       if (target === 'all') fitBox(60, 100, 4300, 2900, 40);
       else if (target === 'hive') fitBox(100, 120, 1180, 1000, 48);
-      else if (target === 'target') fitBox(1550, 720, 1180, 1000, 48);
+      else if (target === 'target') fitBox(1550, 720, 1180, 1080, 48);
       else if (target === 'act1') fitBox(2950, 120, 960, 1000, 48);
       else if (target === 'act2') fitBox(3300, 1320, 960, 1000, 48);
-      else if (target === 'act3') fitBox(1900, 1820, 960, 1000, 48);
+      else if (target === 'act3') fitBox(1900, 1870, 960, 1080, 48);
       else if (target === 'credits') fitBox(300, 1670, 960, 1000, 48);
     }
 
@@ -1512,6 +1528,7 @@
       if (passcodeInput.value.trim().toLowerCase() === 'underbees') {
         lockScreen.classList.add('hidden');
         sfx.stamp();
+        scheduleReplay('all');
         jumpTo('all');
         setTimeout(drawStrings, 100);
       } else {
@@ -1935,6 +1952,7 @@
       const el = document.getElementById('tw-story');
       if (!el) return;
       const chars = Array.from(text);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
       const step = Math.max(1, Math.ceil(chars.length / 150));
       let i = 0;
       el.textContent = '';
@@ -2227,6 +2245,31 @@
         backgroundColor: '#F3E9D2', scale: 0.6, width: 4400, height: 3000,
         windowWidth: 4400, windowHeight: 3000, logging: false, useCORS: true,
         onclone: (doc) => {
+          const st = doc.createElement('style');
+          st.textContent = '*{animation:none!important;transition:none!important}.pinned{opacity:1!important}.board-yarn{stroke-dasharray:none!important;stroke-dashoffset:0!important}.figma-frame{background-image:none!important;background-color:#B07A45!important;box-shadow:10px 10px 0 #000!important}.hover-stamp{display:none!important}';
+          doc.head.appendChild(st);
+          // html2canvas clips inline SVG, so swap each strings layer for a plain image
+          doc.querySelectorAll('svg.board-svg, #strings-svg').forEach((svg) => {
+            const isMain = svg.id === 'strings-svg';
+            const W = isMain ? 4400 : svg.parentElement.clientWidth;
+            const H = isMain ? 3000 : svg.parentElement.clientHeight;
+            const c = svg.cloneNode(true);
+            c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            c.setAttribute('width', W); c.setAttribute('height', H);
+            c.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+            c.removeAttribute('style'); c.removeAttribute('class');
+            c.querySelectorAll('path, line').forEach((el) => {
+              el.setAttribute('fill', 'none');
+              el.setAttribute('stroke', '#D7263D');
+              el.setAttribute('stroke-width', el.tagName === 'line' ? '6' : '3.5');
+              el.setAttribute('stroke-linecap', 'round');
+              el.removeAttribute('style'); el.removeAttribute('class');
+            });
+            const img = doc.createElement('img');
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+            img.style.cssText = 'position:absolute;left:0;top:0;width:' + W + 'px;height:' + H + 'px;pointer-events:none;z-index:' + (isMain ? 2 : 5) + ';';
+            svg.parentNode.replaceChild(img, svg);
+          });
           const w = doc.getElementById('canvas-world');
           w.style.transform = 'none'; w.style.transition = 'none';
           doc.querySelectorAll('.hover-stamp').forEach((x) => { x.style.opacity = 0; });
@@ -2264,6 +2307,39 @@
       try { localStorage.removeItem('ub-pos'); } catch (e) {}
       location.reload();
     });
+
+    // ============================================================
+    // EXTRAS: mobile menu, keyboard access, backdrops, touch flashlight
+    // ============================================================
+    (function () {
+      const hdr = document.querySelector('header');
+      const tg = document.getElementById('menu-toggle');
+      if (window.innerWidth < 768) hdr.classList.add('collapsed');
+      const sync = () => {
+        const open = !hdr.classList.contains('collapsed');
+        tg.textContent = open ? '✕' : '☰';
+        tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      sync();
+      tg.addEventListener('click', () => { hdr.classList.toggle('collapsed'); sync(); });
+      const closeMenu = () => { if (window.innerWidth < 768) { hdr.classList.add('collapsed'); sync(); } };
+      document.querySelectorAll('.jump-pill').forEach((b) => b.addEventListener('click', closeMenu));
+      ['tour-btn', 'note-btn', 'dl-btn'].forEach((id) => document.getElementById(id).addEventListener('click', closeMenu));
+
+      document.querySelectorAll('[data-modal]').forEach((el) => {
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+        });
+      });
+      [noteDlg, dlDlg].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeDialogs(); }));
+
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+        flash.classList.add('off');
+        flashState.textContent = 'OFF';
+      }
+    })();
 
     // Init
     window.addEventListener('resize', () => updateMiniMap());
