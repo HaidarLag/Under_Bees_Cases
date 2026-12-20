@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#14110D" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="UNDER BEES // Case File #UB-001" />
-  <meta property="og:description" content="Five good-guy hackers, one forgotten +2.5 bonus. Open the evidence board (passcode inside)." />
+  <meta property="og:description" content="Five good-guy hackers, one brute-force script, zero winners. Open the evidence board (passcode inside)." />
   <meta property="og:image" content="images/preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 58,18 58,46 32,60 6,46 6,18' fill='%2314110D'/%3E%3Cpolygon points='32,10 52,21 52,43 32,54 12,43 12,21' fill='%23FFC21A'/%3E%3C/svg%3E" />
@@ -358,6 +358,8 @@
 
     .typewriter { font-family: 'Special Elite', 'Courier New', 'Cairo', monospace; }
     .prof-frame { background: #6B4423; border: 3px solid #000; padding: 12px; box-shadow: 6px 6px 0 #000, inset 0 0 0 3px #8C5A2E; }
+    .prof-photo { float: right; width: 72px; height: 72px; object-fit: cover; border: 2px solid #000; margin: 0 0 6px 10px; filter: grayscale(.25) contrast(1.05); }
+    [dir="rtl"] .prof-photo, .rtl-text:lang(ar) .prof-photo { float: left; margin: 0 10px 6px 0; }
     .prof-matte { background: #FBF5E6; border: 2px solid #000; padding: 14px; color: #14110D; }
     #flashlight { position: fixed; inset: 0; z-index: 35; pointer-events: none; transition: opacity .3s;
       background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(20,17,13,0) 0%, rgba(20,17,13,.15) 55%, rgba(20,17,13,.55) 100%); }
@@ -406,6 +408,12 @@
       .bee-fly { display: none; }
       .pinned, .secret { transition: none !important; }
     }
+
+    .hidden-file { visibility: hidden !important; opacity: 0; pointer-events: none !important; }
+    .figma-frame.reveal { animation: frameReveal 1s cubic-bezier(.22,1,.36,1); }
+    @keyframes frameReveal { 0% { opacity: 0; transform: scale(.85) rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+    .mm-blink { animation: mmBlink 1s steps(1) infinite; }
+    @keyframes mmBlink { 50% { opacity: .25; } }
   </style>
 </head>
 <body class="font-sans antialiased">
@@ -548,6 +556,7 @@
           The Twist
         </button>
         <button data-jump="credits" class="jump-pill bg-paper text-black border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterCredits">Credits</button>
+        <button id="secret-pill" data-jump="secret" class="hidden jump-pill bg-alert text-white border-[2.5px] border-black px-2.5 sm:px-3 py-1 font-mono text-[11px] font-bold cursor-pointer brutal-click" data-i18n="filterSecret">🕵️ Hidden file</button>
       </nav>
 
       <!-- Utility Toggles -->
@@ -617,39 +626,39 @@
             </div>
 <button id="node-m2" data-modal="member-2" class="pinned clickable polaroid card-clickable rtl-text" data-x="70" data-y="70" data-r="-5" style="width:180px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
-              <div class="photo-box" style="background:#9ED9B5"><img class="photo-img" src="images/member-2.jpg" alt="" onerror="this.remove()"><span>CZ</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
-              <div class="font-display font-extrabold text-base mt-2 leading-tight">Cipher-Z</div>
-              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m2RoleShort">Recon &amp; OSINT</div>
+              <div class="photo-box" style="background:#9ED9B5"><img class="photo-img" src="images/member-2.jpg" alt="" onerror="this.remove()"><span>DL</span><b class="qmark">?</b><em class="hover-stamp" data-i18n="sDark">NO AI. 1/10</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="mName2">Dark Lord</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m2RoleShort">Code · No AI</div>
             </button>
 <button id="node-m3" data-modal="member-3" class="pinned clickable polaroid card-clickable rtl-text" data-x="820" data-y="70" data-r="4" style="width:180px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
-              <div class="photo-box" style="background:#F5C9A0"><img class="photo-img" src="images/member-3.jpg" alt="" onerror="this.remove()"><span>BN</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
-              <div class="font-display font-extrabold text-base mt-2 leading-tight">ByteNector</div>
-              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m3RoleShort">Backend / SQL</div>
+              <div class="photo-box" style="background:#F5C9A0"><img class="photo-img" src="images/member-3.jpg" alt="" onerror="this.remove()"><span>HD</span><b class="qmark">?</b><em class="hover-stamp ok" data-i18n="sHaid">PASSED 6.5</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="mName3">Haidoora</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m3RoleShort">Art · a.k.a. Sanderilla</div>
             </button>
 <button id="node-boss" data-modal="member-1" class="pinned clickable polaroid card-clickable rtl-text" data-x="420" data-y="230" data-r="2" style="width:240px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
-              <div class="photo-box" style="background:#FFC21A"><img class="photo-img" src="images/member-1.jpg" alt="" onerror="this.remove()"><span>QB</span><b class="qmark">?</b><em class="hover-stamp ok" data-i18n="sCleared">CLEARED</em></div>
-              <div class="font-display font-extrabold text-base mt-2 leading-tight">QueenBee 👑</div>
-              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m1RoleShort">THE BOSS</div>
+              <div class="photo-box" style="background:#FFC21A"><img class="photo-img" src="images/member-1.jpg" alt="" onerror="this.remove()"><span>BS</span><b class="qmark">?</b><em class="hover-stamp" data-i18n="sBoss">MASTERMIND</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="mName1">The Boss 👑</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m1RoleShort">OWNER OF THE OP</div>
             </button>
 <button id="node-m4" data-modal="member-4" class="pinned clickable polaroid card-clickable rtl-text" data-x="110" data-y="470" data-r="3" style="width:180px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
-              <div class="photo-box" style="background:#8FB0DB"><img class="photo-img" src="images/member-4.jpg" alt="" onerror="this.remove()"><span>GW</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sGuilty">GUILTY (OF CSS)</em></div>
-              <div class="font-display font-extrabold text-base mt-2 leading-tight">GhostWing</div>
-              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m4RoleShort">Stealth &amp; UI Fix</div>
+              <div class="photo-box" style="background:#8FB0DB"><img class="photo-img" src="images/member-4.jpg" alt="" onerror="this.remove()"><span>404</span><b class="qmark">?</b><em class="hover-stamp" data-i18n="sUnk">ZZZ… 💤</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="mName4">Agent 404</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m4RoleShort">Orders &amp; naps</div>
             </button>
 <button id="node-m5" data-modal="member-5" class="pinned clickable polaroid card-clickable rtl-text" data-x="790" data-y="460" data-r="-4" style="width:180px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
-              <div class="photo-box" style="background:#FBF5E6"><img class="photo-img" src="images/member-5.jpg" alt="" onerror="this.remove()"><span>NS</span><b class="qmark">?</b><em class="hover-stamp " data-i18n="sSuspect">SUSPECT</em></div>
-              <div class="font-display font-extrabold text-base mt-2 leading-tight">NullSting</div>
-              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m5RoleShort">Logs &amp; Chaos</div>
+              <div class="photo-box" style="background:#FBF5E6"><img class="photo-img" src="images/member-5.jpg" alt="" onerror="this.remove()"><span>SH</span><b class="qmark">?</b><em class="hover-stamp ok" data-i18n="sSheikh">PASSED ✓</em></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="mName5">The Sheikh</div>
+              <div class="font-mono text-[10px] font-bold leading-tight" data-i18n="m5RoleShort">Passed the exam</div>
             </button>
 <div id="h-n1" class="pinned sticky-note rtl-text" data-x="270" data-y="200" data-r="6" data-i18n="nTime" style="background:#F5C9A0">TIME: 23:41</div>
 <div id="h-n2" class="pinned sticky-note rtl-text" data-x="700" data-y="330" data-r="-6" data-i18n="nAlibi" style="background:#FFC21A">ALIBI?</div>
 <div id="h-n3" class="pinned sticky-note rtl-text" data-x="60" data-y="340" data-r="4" data-i18n="nWitness" style="background:#9ED9B5">WITNESS?</div>
 <div id="h-n4" class="pinned sticky-note rtl-text" data-x="500" data-y="570" data-r="-5" data-i18n="nConn" style="background:#FBF5E6">CONNECTION?</div>
-<div id="h-n5" class="pinned sticky-note rtl-text" data-x="420" data-y="670" data-r="3" data-i18n="nNoGrades" style="background:#FFC21A">NO GRADES TOUCHED</div>
+<div id="h-n5" class="pinned sticky-note rtl-text" data-x="420" data-y="670" data-r="3" data-i18n="nNoGrades" style="background:#FFC21A">NO WINNER 🏳️</div>
           </div>
         </div>
       </div>
@@ -662,7 +671,7 @@
         <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
         <div class="p-12 h-full flex flex-col gap-4">
           <div class="flex items-center justify-between gap-4">
-            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="targetTitle">The Target — Marks Portal</h2>
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="targetTitle">The Target — Prof. Khalifa's Portal</h2>
             <span class="stamp text-stamp text-sm" data-i18n="stampWatch">UNDER WATCH</span>
           </div>
           <div class="scatter" id="scatter-frame-target" style="height: 870px;">
@@ -682,26 +691,28 @@
                   <thead>
                     <tr class="border-b-2 border-black bg-bee/60">
                       <th class="p-1.5">ID</th>
-                      <th class="p-1.5" data-i18n="thModule">Module</th>
-                      <th class="p-1.5" data-i18n="thMark">Raw</th>
+                      <th class="p-1.5" data-i18n="thModule">Hacker</th>
+                      <th class="p-1.5" data-i18n="thMark">Mark</th>
                       <th class="p-1.5" data-i18n="thStatus">Status</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr class="border-b border-black/30"><td class="p-1.5">UB-01</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">13.50</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
-                    <tr class="border-b border-black/30 bg-cream/60"><td class="p-1.5">UB-02</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">11.00</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
-                    <tr class="border-b border-black/30"><td class="p-1.5">UB-03</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">15.25</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
-                    <tr><td class="p-1.5">UB-04</td><td class="p-1.5">Algo II</td><td class="p-1.5 font-bold">10.50</td><td class="p-1.5 text-green-700 font-bold">PASS*</td></tr>
+                    <tr class="border-b border-black/30"><td class="p-1.5">UB-01</td><td class="p-1.5" data-i18n="mName1x">The Boss</td><td class="p-1.5 font-bold">1.5/10</td><td class="p-1.5 text-alert font-bold">FAIL</td></tr>
+                    <tr class="border-b border-black/30 bg-cream/60"><td class="p-1.5">UB-02</td><td class="p-1.5" data-i18n="mName2">Dark Lord</td><td class="p-1.5 font-bold">1/10</td><td class="p-1.5 text-alert font-bold">FAIL</td></tr>
+                    <tr class="border-b border-black/30"><td class="p-1.5">UB-03</td><td class="p-1.5" data-i18n="mName3">Haidoora</td><td class="p-1.5 font-bold">6.5/10</td><td class="p-1.5 text-green-700 font-bold">PASS</td></tr>
+                    <tr class="border-b border-black/30 bg-cream/60"><td class="p-1.5">UB-04</td><td class="p-1.5" data-i18n="mName4">Agent 404</td><td class="p-1.5 font-bold">???</td><td class="p-1.5 font-bold">NOT FOUND</td></tr>
+                    <tr><td class="p-1.5">UB-05</td><td class="p-1.5" data-i18n="mName5">The Sheikh</td><td class="p-1.5 font-bold">PASS</td><td class="p-1.5 text-green-700 font-bold">PASS</td></tr>
+
                   </tbody>
                 </table>
-                <div class="mt-2 text-[10px] text-ink/70 font-bold">/* CSS bug detected: table overflow + hidden +2.5 bonus column */</div>
+                <div class="mt-2 text-[10px] text-ink/70 font-bold">/* brute.py: 1 mark / day. Estimated finish: 2027 */</div>
               </div>
 
               <div class="mt-3 flex items-center justify-between gap-2">
-                <h4 class="font-display font-extrabold text-lg" data-i18n="portalCardTitle">The Professor's Marks Website</h4>
+                <h4 class="font-display font-extrabold text-lg" data-i18n="portalCardTitle">Prof. Khalifa's Marks Website</h4>
                 <span class="font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</span>
               </div>
-              <p class="text-xs text-ink/80 mt-1" data-i18n="portalCardDesc">Built in 2012, held together by pure caffeine and inline styles. Easy to read, impossible to scroll on mobile.</p>
+              <p class="text-xs text-ink/80 mt-1" data-i18n="portalCardDesc">Built with AI, held together by prompts and hope. Easy to read, impossible to scroll on mobile.</p>
             </article>
 <article id="t-quotes" data-modal="target-quotes" data-x="600" data-y="0" data-r="3" style="width:420px" class="pinned clickable card-clickable brutal-box bg-bee p-5 cursor-pointer rtl-text">
               <div class="tape -top-3 right-8 -rotate-3"></div>
@@ -709,7 +720,7 @@
                 <span class="font-mono text-xs font-extrabold bg-paper border-2 border-black px-2 py-0.5" data-i18n="evidenceTag2">EVIDENCE #02 // STICKY</span>
                 <span class="text-lg">💬</span>
               </div>
-              <h4 class="font-display font-extrabold text-xl mb-3" data-i18n="quotesTitle">Legendary Teacher Quotes</h4>
+              <h4 class="font-display font-extrabold text-xl mb-3" data-i18n="quotesTitle">Legendary Quotes of Prof. Khalifa</h4>
               <ul class="space-y-3 text-sm font-bold leading-snug">
                 <li class="bg-paper border-2 border-black p-3 shadow-brutal-sm" data-i18n="quote1">“Nobody can hack my website. I wrote the HTML myself on Notepad.”</li>
                 <li class="bg-mint border-2 border-black p-3 shadow-brutal-sm" data-i18n="quote2">“The exam is very easy… if you memorize the entire universe before Tuesday.”</li>
@@ -722,19 +733,19 @@
                 <span class="font-mono text-xs font-extrabold bg-stamp text-white border-2 border-black px-2 py-0.5" data-i18n="evidenceTag3">EVIDENCE #03 // CHART</span>
                 <span class="stamp text-ink text-[10px]" data-i18n="stampConfirmed">CONFIRMED</span>
               </div>
-              <h4 class="font-display font-extrabold text-lg mb-4" data-i18n="chartTitle">Grade Distribution (Before vs. Hidden Bonus)</h4>
+              <h4 class="font-display font-extrabold text-lg mb-4" data-i18n="chartTitle">The Final Marks (the ones we found)</h4>
               <div class="space-y-3 font-mono text-xs font-bold">
                 <div>
-                  <div class="flex justify-between mb-1"><span data-i18n="bar1Label">Raw Score Avg</span><span>10.8 / 20</span></div>
-                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-alert border-r-[2.5px] border-black" style="width: 54%;"></div></div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar1Label">The Boss</span><span>1.5 / 10</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-alert border-r-[2.5px] border-black" style="width: 15%;"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between mb-1"><span data-i18n="bar2Label">With Forgotten +2.5 Bonus</span><span>13.3 / 20</span></div>
-                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-bee border-r-[2.5px] border-black" style="width: 66.5%;"></div></div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar2Label">Dark Lord</span><span>1 / 10</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-bee border-r-[2.5px] border-black" style="width: 10%;"></div></div>
                 </div>
                 <div>
-                  <div class="flex justify-between mb-1"><span data-i18n="bar3Label">Under Bees Team Result</span><span>100% PASSED</span></div>
-                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-mint" style="width: 100%;"></div></div>
+                  <div class="flex justify-between mb-1"><span data-i18n="bar3Label">Haidoora</span><span>6.5 / 10</span></div>
+                  <div class="w-full h-7 bg-cream border-[2.5px] border-black"><div class="h-full bg-mint border-r-[2.5px] border-black" style="width: 65%;"></div></div>
                 </div>
               </div>
               <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
@@ -745,15 +756,13 @@
                 <span class="font-mono text-xs font-extrabold bg-black text-white px-2 py-0.5" data-i18n="evidenceTag4">EVIDENCE #04 // RECON LOG</span>
                 <span class="font-mono text-xs font-extrabold">23:41 PM</span>
               </div>
-              <h4 class="font-display font-extrabold text-lg mb-2" data-i18n="reconTitle">Mission Notes: How We Analyzed It</h4>
-              <p class="text-sm font-medium leading-relaxed bg-paper border-2 border-black p-3" data-i18n="reconDesc">
-                Five coffees deep, we mapped the portal routes, spotted the unencrypted query endpoint, and realized the database still had last semester's bonus formula turned on. Nobody panicked — we just took screenshots and laughed for ten minutes.
-              </p>
+              <h4 class="font-display font-extrabold text-lg mb-2" data-i18n="reconTitle">Mission Notes: The Brute-Force Log</h4>
+              <p class="text-sm font-medium leading-relaxed bg-paper border-2 border-black p-3" data-i18n="reconDesc">The Boss's brute-force file ran all day and all night. One mark per day. Five coffees later we split the job, organised everything, and laughed for ten minutes.</p>
               <div class="mt-3 text-right font-mono text-xs font-bold underline" data-i18n="clickZoom">Zoom →</div>
             </article>
-<div id="t-n1" class="pinned sticky-note rtl-text" data-x="580" data-y="300" data-r="-6" data-i18n="nConn" style="background:#FFC21A">CONNECTION?</div>
-<div id="t-n2" class="pinned sticky-note rtl-text" data-x="640" data-y="800" data-r="-4" data-i18n="nHttp" style="background:#F5C9A0">HTTP = NO LOCK 🔓</div>
-<div id="t-n3" class="pinned sticky-note rtl-text" data-x="880" data-y="350" data-r="5" data-i18n="nAlibi" style="background:#9ED9B5">ALIBI?</div>
+<div id="t-n1" class="pinned sticky-note rtl-text" data-x="575" data-y="335" data-r="-6" data-i18n="nAiSite" style="background:#FFC21A">BUILT WITH AI 🤖</div>
+<div id="t-n2" class="pinned sticky-note rtl-text" data-x="640" data-y="765" data-r="-4" data-i18n="nHttp" style="background:#F5C9A0">HTTP = NO LOCK 🔓</div>
+<div id="t-n3" class="pinned sticky-note rtl-text" data-x="870" data-y="320" data-r="5" data-i18n="nCourse" style="background:#9ED9B5">COMPILATION COURSE 📚</div>
           </div>
         </div>
       </div>
@@ -766,14 +775,14 @@
         <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
         <div class="p-12 h-full flex flex-col gap-4">
           <div class="flex items-center justify-between gap-4">
-            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist1Title">ACT I // THE SURPRISE</h2>
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist1Title">ACT I // THE BRUTE FORCE</h2>
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
           <div class="scatter" id="scatter-frame-act1" style="height: 790px;">
 <article id="frame-act1-card" data-modal="act-1" data-x="60" data-y="210" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-peach p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">😮</div>
-              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist1Body">We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula.</p>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist1Body">The Boss wrote a brute-force file and aimed it at Prof. Khalifa's website. It worked! It only took one whole day to find a single person's mark. Hhhh.</p>
               
               <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
             </article>
@@ -783,11 +792,11 @@
               <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pDb">DATABASE: OPEN</div>
             </div>
 <div id="a1-n1" class="pinned sticky-note rtl-text" data-x="640" data-y="60" data-r="5" data-i18n="nTime" style="background:#FFC21A">TIME: 23:41</div>
-<div id="a1-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="640" data-r="-5" data-i18n="nBonus" style="background:#9ED9B5">+2.5 BONUS?!</div>
+<div id="a1-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="640" data-r="-5" data-i18n="nBonus" style="background:#9ED9B5">1 DAY = 1 MARK 🐌</div>
 <div id="a1-p2" class="pinned polaroid rtl-text" data-x="60" data-y="590" data-r="4" style="width:150px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="photo-box" style="background:#FBF5E6"><span>🧮</span><b class="qmark">?</b></div>
-              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pFormula">FORMULA: WEIRD</div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pFormula">SCRIPT: BRUTE.PY</div>
             </div>
           </div>
         </div>
@@ -801,28 +810,28 @@
         <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
         <div class="p-12 h-full flex flex-col gap-4">
           <div class="flex items-center justify-between gap-4">
-            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist2Title">ACT II // THE GOOD DEED</h2>
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist2Title">ACT II // THE SPLIT</h2>
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
           <div class="scatter" id="scatter-frame-act2" style="height: 790px;">
 <article id="frame-act2-card" data-modal="act-2" data-x="60" data-y="210" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-bee p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">🎨</div>
-              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist2Body">Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds, and left a comment in the code: “Your site is safe now, Prof. — Under Bees.”</p>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist2Body">Then the Boss divided the operation between the five of us: code, art, orders, naps… Everyone got a piece of the job, and the marks started coming in.</p>
               
               <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
             </article>
 <div id="a2-p" class="pinned polaroid rtl-text" data-x="640" data-y="20" data-r="5" style="width:150px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="photo-box" style="background:#FFC21A"><span>🐝</span><b class="qmark">?</b></div>
-              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pLogo">LOGO: 10 SEC</div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pLogo">THE PLAN</div>
             </div>
-<div id="a2-n1" class="pinned sticky-note rtl-text" data-x="30" data-y="90" data-r="-6" data-i18n="nCss" style="background:#9ED9B5">CSS BUG: FIXED ✓</div>
-<div id="a2-n2" class="pinned sticky-note rtl-text" data-x="60" data-y="640" data-r="4" data-i18n="nNoGrades" style="background:#FBF5E6">NO GRADES TOUCHED</div>
-<div id="a2-p2" class="pinned polaroid rtl-text" data-x="650" data-y="600" data-r="-4" style="width:150px">
+<div id="a2-n1" class="pinned sticky-note rtl-text" data-x="30" data-y="90" data-r="-6" data-i18n="nCss" style="background:#9ED9B5">TASKS: SPLIT ✓</div>
+<div id="a2-n2" class="pinned sticky-note rtl-text" data-x="60" data-y="640" data-r="4" data-i18n="nNoGrades" style="background:#FBF5E6">NO WINNER 🏳️</div>
+<div id="a2-p2" class="pinned polaroid rtl-text" data-x="650" data-y="580" data-r="-4" style="width:150px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="photo-box" style="background:#F5C9A0"><span>💬</span><b class="qmark">?</b></div>
-              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pComment">COMMENT IN CODE</div>
+              <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pComment">GROUP CHAT: 99+</div>
             </div>
           </div>
         </div>
@@ -836,15 +845,15 @@
         <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
         <div class="p-12 h-full flex flex-col gap-4">
           <div class="flex items-center justify-between gap-4">
-            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist3Title">ACT III // NEXT MORNING</h2>
+            <h2 class="font-display text-3xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="twist3Title">ACT III // NO WINNER</h2>
             <span class="stamp text-alert text-sm" data-i18n="stampClassified">CLASSIFIED</span>
           </div>
           <div class="scatter" id="scatter-frame-act3" style="height: 870px;">
 <article id="frame-act3-card" data-modal="act-3" data-x="60" data-y="200" data-r="-1.5" style="width:690px" class="pinned clickable card-clickable brutal-box bg-mint p-8 cursor-pointer rtl-text">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="text-6xl mb-4">🐝</div>
-              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist3Body">We logged back in the next morning and found a tiny yellow bee note at the bottom of the marks page from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”</p>
-              <div class="mt-5 flex items-center justify-between"><span class="stamp text-alert text-2xl" data-i18n="stampVerdict">CASE CLOSED</span><span class="font-mono text-xs font-bold" data-i18n="verdictFooter">Zero grades altered. 100% legend status achieved.</span></div>
+              <p class="text-lg font-bold leading-relaxed bg-paper border-[3px] border-black p-5 shadow-brutal-sm" data-i18n="twist3Body">We organised all the marks in one table: The Boss 1.5, Dark Lord 1, Haidoora 6.5, the Sheikh passed, Agent 404 unknown. In the end, nobody won. Next morning, Prof. Khalifa left a tiny bee note: “Nice try, impressive work. Keep the security report coming next semester.”</p>
+              <div class="mt-5 flex items-center justify-between"><span class="stamp text-alert text-2xl" data-i18n="stampVerdict">CASE CLOSED</span><span class="font-mono text-xs font-bold" data-i18n="verdictFooter">All marks found. Nobody won. 100% legend status anyway.</span></div>
               <div class="mt-5 text-right font-mono text-xs font-bold underline" data-i18n="clickFullStory">Read Full Story →</div>
             </article>
 <div id="a3-p" class="pinned polaroid rtl-text" data-x="40" data-y="30" data-r="-5" style="width:150px">
@@ -855,9 +864,10 @@
 <div id="a3-frame" class="pinned prof-frame rtl-text" data-x="250" data-y="670" data-r="2" style="width:380px">
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="prof-matte typewriter">
-                <div class="text-[10px] tracking-widest" data-i18n="profCap">THE PROFESSOR'S REPLY</div>
+                <img class="prof-photo" src="images/professor.jpg" alt="" onerror="this.remove()">
+                <div class="text-[10px] tracking-widest" data-i18n="profCap">PROF. KHALIFA'S REPLY</div>
                 <p class="text-base mt-1 leading-snug" data-i18n="profText">“Nice try, impressive work. Keep the security report coming next semester.”</p>
-                <div class="text-right mt-2 text-sm" data-i18n="profSign">— The Prof. 🐝</div>
+                <div class="text-right mt-2 text-sm" data-i18n="profSign">— Prof. Khalifa 🐝</div>
               </div>
             </div>
             <div id="a3-n1" class="pinned sticky-note rtl-text" data-x="650" data-y="80" data-r="6" data-i18n="nNice" style="background:#FBF5E6">NICE TRY.</div>
@@ -887,11 +897,11 @@
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="font-display font-extrabold text-xl border-b-2 border-black pb-1 mb-2" data-i18n="credCrew">THE CREW</div>
               <div class="space-y-1 text-sm font-bold">
-                <div>👑 QueenBee — <span data-i18n="m1RoleShort">THE BOSS</span></div>
-                <div>🕵️ Cipher-Z — <span data-i18n="m2RoleShort">Recon &amp; OSINT</span></div>
-                <div>🗄️ ByteNector — <span data-i18n="m3RoleShort">Backend / SQL</span></div>
-                <div>👻 GhostWing — <span data-i18n="m4RoleShort">Stealth &amp; UI Fix</span></div>
-                <div>📜 NullSting — <span data-i18n="m5RoleShort">Logs &amp; Chaos</span></div>
+                <div>👑 <span data-i18n="mName1x">The Boss</span> — <span data-i18n="m1RoleShort">OWNER OF THE OP</span></div>
+                <div>🖤 <span data-i18n="mName2">Dark Lord</span> — <span data-i18n="m2RoleShort">Code · No AI</span></div>
+                <div>🎨 <span data-i18n="mName3">Haidoora</span> — <span data-i18n="m3RoleShort">Art · a.k.a. Sanderilla</span></div>
+                <div>😴 <span data-i18n="mName4">Agent 404</span> — <span data-i18n="m4RoleShort">Orders &amp; naps</span></div>
+                <div>🎥 <span data-i18n="mName5">The Sheikh</span> — <span data-i18n="m5RoleShort">Passed the exam</span></div>
               </div>
               <div class="mt-3 text-xs font-bold bg-black text-bee px-2 py-1 inline-block" data-i18n="credReal">Real names: CLASSIFIED 🤫</div>
             </div>
@@ -905,9 +915,9 @@
               <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
               <div class="font-display font-extrabold text-lg border-b-2 border-black pb-1 mb-2" data-i18n="credJokes">INSIDE JOKES</div>
               <div class="space-y-1 text-sm font-bold">
-                <div data-i18n="credJ1">• 5 coffees. Maybe 6.</div>
+                <div data-i18n="credJ1">• Sanderilla vanishes before 12.</div>
                 <div data-i18n="credJ2">• “Nobody can hack my website.”</div>
-                <div data-i18n="credJ3">• +2.5 bonus: still enabled.</div>
+                <div data-i18n="credJ3">• Brute force: 1 mark per day.</div>
                 <div data-i18n="credJ4">• 47 screenshots of one note.</div>
               </div>
             </div>
@@ -917,7 +927,36 @@
               <div class="font-mono text-[11px] font-extrabold mt-2" data-i18n="pThanks">STAY CURIOUS, STAY BEE</div>
             </div>
 <div id="c-n1" class="pinned sticky-note rtl-text" data-x="300" data-y="570" data-r="-5" data-i18n="nSemester" style="background:#F5C9A0">NEXT SEMESTER?</div>
-<div id="c-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="650" data-r="4" data-i18n="nThanksProf" style="background:#9ED9B5">THANKS, PROF.</div>
+<div id="c-n2" class="pinned sticky-note rtl-text" data-x="620" data-y="650" data-r="4" data-i18n="nThanksProf" style="background:#9ED9B5">THANKS, PROF. KHALIFA</div>
+          </div>
+        </div>
+      </div>
+      <!-- ===== FRAME 07 // HIDDEN FILE (revealed after all 5 secrets) ===== -->
+      <div id="frame-secret" class="figma-frame hidden-file" style="left: 3560px; top: 2400px; width: 700px; height: 560px;">
+        <div class="figma-frame-label" data-i18n="frameSecretLabel">FRAME 07 // HIDDEN FILE</div>
+        <div class="board-pin" style="top: 22px; left: 22px;"></div>
+        <div class="board-pin" style="top: 22px; right: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; left: 22px;"></div>
+        <div class="board-pin" style="bottom: 22px; right: 22px;"></div>
+        <div class="p-12 h-full flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="font-display text-2xl font-extrabold leading-tight bg-paper border-[3px] border-black px-4 py-1.5 shadow-brutal-sm inline-block" data-i18n="secretTitle">UNSEALED // FILE #UB-404</h2>
+            <span class="stamp text-alert text-sm" data-i18n="stampTopSecret">TOP SECRET</span>
+          </div>
+          <div class="scatter" id="scatter-frame-secret" style="height: 390px;">
+            <button id="s-p" data-modal="associate" class="pinned clickable polaroid card-clickable rtl-text" data-x="20" data-y="10" data-r="-4" style="width:210px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="photo-box" style="background:#F5C9A0"><img class="photo-img" src="images/criminal.jpg" alt="" onerror="this.remove()"><span style="font-size:64px">🦹</span><b class="qmark">?</b></div>
+              <div class="font-display font-extrabold text-base mt-2 leading-tight" data-i18n="pAssoc">WANTED: JEFF SEGFAULT</div>
+            </button>
+            <div id="s-n1" class="pinned sticky-note rtl-text" data-x="275" data-y="20" data-r="5" data-i18n="sNote1" style="background:#FFC21A;width:250px;font-size:16px">LOOKS EXACTLY LIKE PROF. KHALIFA 👀</div>
+            <div id="s-clip" class="pinned clipping typewriter rtl-text" data-x="285" data-y="165" data-r="-2" style="width:290px">
+              <div class="pin absolute -top-3 left-1/2 -translate-x-1/2 z-20"></div>
+              <div class="font-mono text-[9px] font-bold border-b-2 border-black mb-1" data-i18n="sClipHead">FILE #UB-404</div>
+              <div class="font-display font-extrabold text-lg leading-tight" data-i18n="sClipTitle">SUSPICIOUSLY SIMILAR</div>
+              <div class="mt-1 text-xs font-bold leading-snug" data-i18n="sClipText">Wanted for stealing semicolons and crashing every program in sight. Any resemblance to Prof. Khalifa is a coincidence. Probably.</div>
+            </div>
+            <div id="s-n2" class="pinned sticky-note rtl-text" data-x="40" data-y="285" data-r="-5" data-i18n="sNote2" style="background:#9ED9B5;width:200px">Wrote 100% of his website. Got 0% of the credit.</div>
           </div>
         </div>
       </div>
@@ -944,6 +983,7 @@
       <button data-jump="act2" class="absolute bg-bee border border-black cursor-pointer hover:brightness-95" style="left: 75.00%; top: 45.00%; width: 21.82%; height: 32.00%;" title="Jump to act2"></button>
       <button data-jump="act3" class="absolute bg-mint border border-black cursor-pointer hover:brightness-95" style="left: 43.18%; top: 63.33%; width: 21.82%; height: 34.67%;" title="Jump to act3"></button>
       <button data-jump="credits" class="absolute bg-peach border border-black cursor-pointer hover:brightness-95" style="left: 6.82%; top: 56.67%; width: 21.82%; height: 32%;" title="Jump to Credits"></button>
+      <button id="secret-mm" data-jump="secret" class="hidden mm-blink absolute bg-alert border border-black cursor-pointer" style="left: 80.91%; top: 80%; width: 15.91%; height: 18.67%;" title="Hidden file"></button>
       <!-- Current Viewport Indicator -->
       <div id="minimap-viewport"></div>
     </div>
@@ -1037,6 +1077,10 @@
     let camStartY = 0;
 
     // Camera state
+    if (location.hash === '#reset') {
+      try { ['ub-secrets', 'ub-pos', 'ub-notes'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     const cam = { x: 0, y: 0, scale: 0.65 };
 
     // DOM refs
@@ -1071,53 +1115,54 @@
         frameAct1Label: 'FRAME 03 // ACT I',
         frameAct2Label: 'FRAME 04 // ACT II',
         frameAct3Label: 'FRAME 05 // ACT III',
-        nTime: 'TIME: 23:41', nAlibi: 'ALIBI?', nWitness: 'WITNESS?', nConn: 'CONNECTION?', nNoGrades: 'NO GRADES TOUCHED', nHttp: 'HTTP = NO LOCK 🔓', nCss: 'CSS BUG: FIXED ✓', nBonus: '+2.5 BONUS?!', nNice: 'NICE TRY.', nSemester: 'NEXT SEMESTER?', clipTitle: 'LOCAL HACK: NOBODY HURT', pDb: 'DATABASE: OPEN', pFormula: 'FORMULA: WEIRD', pLogo: 'LOGO: 10 SEC', pComment: 'COMMENT IN CODE', pBee: 'BEE NOTE', pShots: '47 SCREENSHOTS',
-        sSuspect: 'SUSPECT', sCleared: 'CLEARED', sGuilty: 'GUILTY (OF CSS)', profCap: "THE PROFESSOR'S REPLY", profText: '“Nice try, impressive work. Keep the security report coming next semester.”', profSign: '— The Prof. 🐝', secretsLabel: 'SECRETS FOUND', flashLabel: 'Flashlight', soundLabel: 'Sound',
-        sec1: 'Coffee stain #47. Forensics confirm: yes, it was the 5th coffee.', sec2: 'A bee sticker. Evidence of nothing, but very cute.', sec3: 'A USB stick labeled "DEFINITELY NOT EVIDENCE". It contains cat photos.', sec4: 'A fingerprint on the keyboard. It belongs to the professor. He was testing his own site.', sec5: 'A half-eaten donut. NullSting denies everything.',
-        frameCreditsLabel: 'FRAME 06 // CREDITS', filterCredits: 'Credits', creditsTitle: 'CREDITS', credCrew: 'THE CREW', credReal: 'Real names: CLASSIFIED 🤫', credStatus: 'FILE STATUS: CLOSED', credSolved: 'CASE SOLVED', credJokes: 'INSIDE JOKES', credJ1: '• 5 coffees. Maybe 6.', credJ2: '• “Nobody can hack my website.”', credJ3: '• +2.5 bonus: still enabled.', credJ4: '• 47 screenshots of one note.', pThanks: 'STAY CURIOUS, STAY BEE', nThanksProf: 'THANKS, PROF.',
+        nTime: 'TIME: 23:41', nAlibi: 'ALIBI?', nWitness: 'WITNESS?', nConn: 'CONNECTION?', nNoGrades: "NO WINNER 🏳️", nHttp: 'HTTP = NO LOCK 🔓', nCss: "TASKS: SPLIT ✓", nBonus: "1 DAY = 1 MARK 🐌", nNice: 'NICE TRY.', nSemester: 'NEXT SEMESTER?', clipTitle: 'LOCAL HACK: NOBODY HURT', pDb: 'DATABASE: OPEN', pFormula: "SCRIPT: BRUTE.PY", pLogo: "THE PLAN", pComment: "GROUP CHAT: 99+", pBee: 'BEE NOTE', pShots: '47 SCREENSHOTS',
+        sSuspect: 'SUSPECT', sCleared: 'CLEARED', sGuilty: 'GUILTY (OF CSS)', profCap: 'PROF. KHALIFA\'S REPLY', profText: '“Nice try, impressive work. Keep the security report coming next semester.”', profSign: '— Prof. Khalifa 🐝', secretsLabel: 'SECRETS FOUND', flashLabel: 'Flashlight', soundLabel: 'Sound',
+        sec1: '👑 The Boss: a crumpled exam paper. Mark: 1.5/10. Signed proudly: “Owner of this operation.”', sec2: '🖤 Dark Lord: a tiny step ladder with a “NO AI” sticker. For reaching the top shelf, of course.', sec3: '🎨 Haidoora (Sanderilla): a lost slipper, left behind at 11:59. He vanished before 12 again. (Yes, he is a man.)', sec4: '😴 Agent 404: a pillow with 47 name tags. None of them is his real name. He is still asleep.', sec5: '🎥 The Sheikh: a 47-minute Discord video titled “I passed the exam.” Posted at 3 AM.',
+        frameCreditsLabel: 'FRAME 06 // CREDITS', filterCredits: 'Credits', creditsTitle: 'CREDITS', credCrew: 'THE CREW', credReal: 'Real names: CLASSIFIED 🤫', credStatus: 'FILE STATUS: CLOSED', credSolved: 'CASE SOLVED', credJokes: 'INSIDE JOKES', credJ1: '• Sanderilla vanishes before 12.', credJ2: '• “Nobody can hack my website.”', credJ3: "• Brute force: 1 mark per day.", credJ4: '• 47 screenshots of one note.', pThanks: 'STAY CURIOUS, STAY BEE', nThanksProf: 'THANKS, PROF. KHALIFA',
         noteAddLabel: '＋ Note', tourPlay: '▶ Play story', tourStop: '■ Stop', dlLabel: '⬇ Case file', noteDlgTitle: 'Leave a note', notePlaceholder: 'I was there too!', notePin: 'PIN IT', noteCancel: 'CANCEL', dlTitle: 'Download the case file', dlPng: 'PNG IMAGE', dlPdf: 'PDF', dlReset: '↺ RESET LAYOUT', dlWorking: 'Developing the photos… 📸', dlFail: 'Could not create the file. Are you offline?',
-        tour1: 'Meet the Hive: five good-guy hackers and one very serious Queen.', tour2: 'The target: a professor who swore nobody could hack his website.', tour3: 'Act I: we got in… and discovered we had already passed.', tour4: 'Act II: we touched zero grades and fixed his CSS instead.', tour5: "Act III: the professor's reply. Case closed.", tour6: 'Credits. Thanks for reading. Stay curious, stay Bee. 🐝', tourEnd: 'Case closed. Thanks for watching! 🐝', secAll: '🏆 ALL SECRETS FOUND. Legend status confirmed.',
+        tour1: 'Meet the Hive: five good-guy hackers — and one of them is asleep.', tour2: 'The target: Prof. Khalifa, who swore nobody could hack his website. (He built it with AI.)', tour3: "Act I: the Boss wrote a brute-force script. It worked. (One mark per day.)", tour4: "Act II: the Boss split the operation between the five of us.", tour5: "Act III: we organised the marks. Nobody won. Then Prof. Khalifa's reply.", tour6: 'Credits. Thanks for reading. Stay curious, stay Bee. 🐝', tourEnd: 'Case closed. Thanks for watching! 🐝', secAll: '🏆 5/5! A hidden file was just unsealed… flying there now.',
+        mName1: 'The Boss 👑', mName1x: 'The Boss', mName2: 'Dark Lord', mName3: 'Haidoora', mName4: 'Agent 404', mName5: 'The Sheikh', sBoss: 'MASTERMIND', sDark: 'NO AI. 1/10', sHaid: 'PASSED 6.5', sUnk: 'ZZZ… 💤', sSheikh: 'PASSED ✓', nAiSite: 'BUILT WITH AI 🤖', nCourse: 'COMPILATION COURSE 📚', frameSecretLabel: 'FRAME 07 // HIDDEN FILE', secretTitle: 'UNSEALED // FILE #UB-404', stampTopSecret: 'TOP SECRET', pAssoc: "WANTED: JEFF SEGFAULT", sNote1: "LOOKS EXACTLY LIKE PROF. KHALIFA 👀", sNote2: 'Wrote 100% of his website. Got 0% of the credit.', sClipHead: 'FILE #UB-404', sClipTitle: "SUSPICIOUSLY SIMILAR", sClipText: "Wanted for stealing semicolons and crashing every program in sight. Any resemblance to Prof. Khalifa is a coincidence. Probably.", filterSecret: '🕵️ Hidden file',
         noteA: 'Where is the coffee??', noteB: "Don't tell the Prof.", noteC: 'Screenshot everything!', noteD: 'It was NOT a bug.', noteE: 'Bee quiet 🤫', noteF: 'Who ate my snack?',
         hiveTitle: 'The Hive — Under Bees',
         hiveHint: 'Click a pinned photo to open dossier',
-        m1RoleShort: 'THE BOSS',
-        m2RoleShort: 'Recon & OSINT',
-        m3RoleShort: 'Backend / SQL',
-        m4RoleShort: 'Stealth & UI Fix',
-        m5RoleShort: 'Logs & Chaos',
-        targetTitle: 'The Target — Marks Portal',
+        m1RoleShort: 'OWNER OF THE OP',
+        m2RoleShort: 'Code · No AI',
+        m3RoleShort: 'Art · a.k.a. Sanderilla',
+        m4RoleShort: 'Orders & naps',
+        m5RoleShort: 'Passed the exam',
+        targetTitle: 'The Target — Prof. Khalifa\'s Portal',
         stampWatch: 'UNDER WATCH',
         evidenceTag1: 'EVIDENCE #01 // POLAROID',
         stampClassified: 'CLASSIFIED',
-        thModule: 'Module',
-        thMark: 'Raw',
+        thModule: "Hacker",
+        thMark: "Mark",
         thStatus: 'Status',
-        portalCardTitle: "The Professor's Marks Website",
-        portalCardDesc: 'Built in 2012, held together by pure caffeine and inline styles. Easy to read, impossible to scroll on mobile.',
+        portalCardTitle: 'Prof. Khalifa\'s Marks Website',
+        portalCardDesc: 'Built with AI, held together by prompts and hope. Easy to read, impossible to scroll on mobile.',
         clickZoom: 'Zoom →',
         evidenceTag2: 'EVIDENCE #02 // STICKY',
-        quotesTitle: 'Legendary Teacher Quotes',
+        quotesTitle: 'Legendary Quotes of Prof. Khalifa',
         quote1: '“Nobody can hack my website. I wrote the HTML myself on Notepad.”',
         quote2: '“The exam is very easy… if you memorize the entire universe before Tuesday.”',
         evidenceTag3: 'EVIDENCE #03 // CHART',
         stampConfirmed: 'CONFIRMED',
-        chartTitle: 'Grade Distribution (Before vs. Hidden Bonus)',
-        bar1Label: 'Raw Score Avg',
-        bar2Label: 'With Forgotten +2.5 Bonus',
-        bar3Label: 'Under Bees Team Result',
+        chartTitle: "The Final Marks (the ones we found)",
+        bar1Label: "The Boss",
+        bar2Label: "Dark Lord",
+        bar3Label: "Haidoora",
         evidenceTag4: 'EVIDENCE #04 // RECON LOG',
-        reconTitle: 'Mission Notes: How We Analyzed It',
-        reconDesc: "Five coffees deep, we mapped the portal routes, spotted the unencrypted query endpoint, and realized the database still had last semester's bonus formula turned on. Nobody panicked — we just took screenshots and laughed for ten minutes.",
+        reconTitle: "Mission Notes: The Brute-Force Log",
+        reconDesc: "The Boss's brute-force file ran all day and all night. One mark per day. Five coffees later we split the job, organised everything, and laughed for ten minutes.",
         verdictBadge: 'FINAL DECRYPTED REPORT',
         verdictTitle: 'The Heist Nobody Expected (Even Us)',
         stampVerdict: 'CASE CLOSED',
-        twist1Title: 'ACT I // THE SURPRISE',
-        twist1Body: "We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula.",
-        twist2Title: 'ACT II // THE GOOD DEED',
-        twist2Body: 'Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds, and left a comment in the code: “Your site is safe now, Prof. — Under Bees.”',
-        twist3Title: 'ACT III // NEXT MORNING',
-        twist3Body: 'We logged back in the next morning and found a tiny yellow bee note at the bottom of the marks page from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”',
-        verdictFooter: 'Zero grades altered. 100% legend status achieved.',
+        twist1Title: "ACT I // THE BRUTE FORCE",
+        twist1Body: "The Boss wrote a brute-force file and aimed it at Prof. Khalifa's website. It worked! It only took one whole day to find a single person's mark. Hhhh.",
+        twist2Title: "ACT II // THE SPLIT",
+        twist2Body: "Then the Boss divided the operation between the five of us: code, art, orders, naps… Everyone got a piece of the job, and the marks started coming in.",
+        twist3Title: "ACT III // NO WINNER",
+        twist3Body: "We organised all the marks in one table: The Boss 1.5, Dark Lord 1, Haidoora 6.5, the Sheikh passed, Agent 404 unknown. In the end, nobody won. Next morning, Prof. Khalifa left a tiny bee note: “Nice try, impressive work. Keep the security report coming next semester.”",
+        verdictFooter: "All marks found. Nobody won. 100% legend status anyway.",
         clickFullStory: 'Read Full Story →',
       },
       ar: {
@@ -1140,194 +1185,190 @@
         frameAct1Label: 'إطار 03 // الفصل الأول',
         frameAct2Label: 'إطار 04 // الفصل الثاني',
         frameAct3Label: 'إطار 05 // الفصل الثالث',
-        nTime: 'الوقت: 23:41', nAlibi: 'حجة غياب؟', nWitness: 'شاهد؟', nConn: 'رابط؟', nNoGrades: 'لا علامات لُمست', nHttp: 'HTTP = بلا قفل 🔓', nCss: 'خطأ CSS: تم الإصلاح ✓', nBonus: 'بونص +2.5؟!', nNice: 'محاولة لطيفة.', nSemester: 'الفصل القادم؟', clipTitle: 'اختراق محلي: لا مصابين', pDb: 'قاعدة البيانات: مفتوحة', pFormula: 'المعادلة: غريبة', pLogo: 'الشعار: 10 ثوانٍ', pComment: 'تعليق في الكود', pBee: 'ملاحظة النحلة', pShots: '47 لقطة شاشة',
-        sSuspect: 'مشتبه به', sCleared: 'بريء', sGuilty: 'مذنب (في الـ CSS)', profCap: 'رد الأستاذ', profText: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', profSign: '— الأستاذ 🐝', secretsLabel: 'أسرار مكتشفة', flashLabel: 'المصباح', soundLabel: 'الصوت',
-        sec1: 'بقعة قهوة رقم 47. الطب الشرعي يؤكد: نعم، كانت القهوة الخامسة.', sec2: 'ملصق نحلة. دليل على لا شيء، لكنه لطيف جداً.', sec3: 'فلاشة مكتوب عليها «ليست دليلاً بالتأكيد». تحتوي على صور قطط.', sec4: 'بصمة على لوحة المفاتيح. تعود للأستاذ. كان يختبر موقعه بنفسه.', sec5: 'دونات مأكولة نصفها. NullSting ينكر كل شيء.',
-        frameCreditsLabel: 'إطار 06 // الشكر', filterCredits: 'الشكر', creditsTitle: 'الشكر والتقدير', credCrew: 'الفريق', credReal: 'الأسماء الحقيقية: سرّية 🤫', credStatus: 'حالة الملف: مغلق', credSolved: 'قضية محلولة', credJokes: 'نكت داخلية', credJ1: '• 5 قهوات. ربما 6.', credJ2: '• «لا أحد يستطيع اختراق موقعي.»', credJ3: '• بونص +2.5: ما زال مفعّلاً.', credJ4: '• 47 لقطة شاشة لملاحظة واحدة.', pThanks: 'ابقَ فضولياً، ابقَ نحلة', nThanksProf: 'شكراً يا أستاذ.',
+        nTime: 'الوقت: 23:41', nAlibi: 'حجة غياب؟', nWitness: 'شاهد؟', nConn: 'رابط؟', nNoGrades: "لا فائز 🏳️", nHttp: 'HTTP = بلا قفل 🔓', nCss: "المهام: قُسّمت ✓", nBonus: "يوم = علامة 🐌", nNice: 'محاولة لطيفة.', nSemester: 'الفصل القادم؟', clipTitle: 'اختراق محلي: لا مصابين', pDb: 'قاعدة البيانات: مفتوحة', pFormula: "السكربت: BRUTE.PY", pLogo: "الخطة", pComment: "الدردشة: +99", pBee: 'ملاحظة النحلة', pShots: '47 لقطة شاشة',
+        sSuspect: 'مشتبه به', sCleared: 'بريء', sGuilty: 'مذنب (في الـ CSS)', profCap: 'رد الأستاذ خليفة', profText: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', profSign: '— الأستاذ خليفة 🐝', secretsLabel: 'أسرار مكتشفة', flashLabel: 'المصباح', soundLabel: 'الصوت',
+        sec1: '👑 الزعيم: ورقة امتحان مجعّدة. العلامة: 1.5/10. وقّعها بفخر: «صاحب هذه العملية».', sec2: '🖤 اللورد المظلم: سلّم صغير عليه ملصق «بلا ذكاء اصطناعي». لتناول الأغراض من الرف العلوي طبعاً.', sec3: '🎨 حيدورة (سندريلا): حذاء ضائع ترك خلفه عند 11:59. اختفى قبل الـ 12 مرة أخرى. (نعم، إنه رجل.)', sec4: '😴 العميل 404: وسادة عليها 47 بطاقة اسم. ولا واحدة منها اسمه الحقيقي. ما زال نائماً.', sec5: '🎥 الشيخ: فيديو على ديسكورد مدته 47 دقيقة بعنوان «نجحت في الامتحان». نُشر عند الساعة 3 صباحاً.',
+        frameCreditsLabel: 'إطار 06 // الشكر', filterCredits: 'الشكر', creditsTitle: 'الشكر والتقدير', credCrew: 'الفريق', credReal: 'الأسماء الحقيقية: سرّية 🤫', credStatus: 'حالة الملف: مغلق', credSolved: 'قضية محلولة', credJokes: 'نكت داخلية', credJ1: '• سندريلا يختفي قبل الـ 12.', credJ2: '• «لا أحد يستطيع اختراق موقعي.»', credJ3: "• القوة الغاشمة: علامة في اليوم.", credJ4: '• 47 لقطة شاشة لملاحظة واحدة.', pThanks: 'ابقَ فضولياً، ابقَ نحلة', nThanksProf: 'شكراً يا أستاذ خليفة.',
         noteAddLabel: '＋ ملاحظة', tourPlay: '▶ شغّل القصة', tourStop: '■ إيقاف', dlLabel: '⬇ ملف القضية', noteDlgTitle: 'اترك ملاحظة', notePlaceholder: 'كنت هناك أنا أيضاً!', notePin: 'ثبّتها', noteCancel: 'إلغاء', dlTitle: 'حمّل ملف القضية', dlPng: 'صورة PNG', dlPdf: 'PDF', dlReset: '↺ إعادة الترتيب', dlWorking: 'جارٍ تحميض الصور… 📸', dlFail: 'تعذّر إنشاء الملف. هل أنت غير متصل؟',
-        tour1: 'تعرّف على الخلية: خمسة هاكرز من الطرف الطيب وملكة جادة جداً.', tour2: 'الهدف: أستاذ أقسم أن لا أحد يستطيع اختراق موقعه.', tour3: 'الفصل الأول: دخلنا… واكتشفنا أننا ناجحون أصلاً.', tour4: 'الفصل الثاني: لم نلمس أي علامة، بل أصلحنا الـ CSS.', tour5: 'الفصل الثالث: رد الأستاذ. القضية مغلقة.', tour6: 'الشكر. شكراً للقراءة. ابقَ فضولياً، ابقَ نحلة. 🐝', tourEnd: 'القضية مغلقة. شكراً للمشاهدة! 🐝', secAll: '🏆 اكتشفت كل الأسرار. مرتبة الأسطورة مؤكدة.',
+        tour1: 'تعرّف على الخلية: خمسة هاكرز من الطرف الطيب — وأحدهم نائم.', tour2: 'الهدف: الأستاذ خليفة الذي أقسم أن لا أحد يستطيع اختراق موقعه. (بناه بالذكاء الاصطناعي.)', tour3: "الفصل الأول: الزعيم كتب سكربت القوة الغاشمة. واشتغل. (علامة واحدة في اليوم.)", tour4: "الفصل الثاني: الزعيم قسّم العملية علينا نحن الخمسة.", tour5: "الفصل الثالث: رتّبنا العلامات. ولم يفز أحد. ثم رد الأستاذ خليفة.", tour6: 'الشكر. شكراً للقراءة. ابقَ فضولياً، ابقَ نحلة. 🐝', tourEnd: 'القضية مغلقة. شكراً للمشاهدة! 🐝', secAll: '🏆 5/5! تم فتح ملف سري… نطير إليه الآن.',
+        mName1: 'الزعيم 👑', mName1x: 'الزعيم', mName2: 'اللورد المظلم', mName3: 'حيدورة', mName4: 'العميل 404', mName5: 'الشيخ', sBoss: 'العقل المدبر', sDark: 'بلا AI. 1/10', sHaid: 'نجح 6.5', sUnk: 'ZZZ… 💤', sSheikh: 'نجح ✓', nAiSite: 'بُني بالذكاء الاصطناعي 🤖', nCourse: 'مقياس الترجمة البرمجية 📚', frameSecretLabel: 'إطار 07 // ملف سري', secretTitle: 'مفتوح // الملف #UB-404', stampTopSecret: 'سري للغاية', pAssoc: "جيفري ابستين", sNote1: "يشبه الأستاذ خليفة تماماً 👀", sNote2: 'كتب 100% من موقعه. وأخذ 0% من الفضل.', sClipHead: 'الملف #UB-404', sClipTitle: "تشابه مريب", sClipText: "مطلوب بتهمة سرقة الفواصل المنقوطة وإسقاط كل برنامج يراه. أي تشابه مع الأستاذ خليفة محض صدفة. غالباً.", filterSecret: '🕵️ الملف السري',
         noteA: 'أين القهوة؟؟', noteB: 'لا تخبروا الأستاذ.', noteC: 'صوّروا كل شيء!', noteD: 'لم يكن خطأ برمجياً.', noteE: 'اهدؤوا 🤫', noteF: 'من أكل وجبتي؟',
         hiveTitle: 'الخلية — Under Bees',
         hiveHint: 'اضغط على أي صورة مثبّتة لفتح الملف',
-        m1RoleShort: 'الزعيم / القائدة',
-        m2RoleShort: 'الاستطلاع والبحث',
-        m3RoleShort: 'الباك إند وقواعد البيانات',
-        m4RoleShort: 'التخفي وإصلاح الواجهة',
-        m5RoleShort: 'السجلات والفوضى',
-        targetTitle: 'الهدف — بوابة النقاط',
+        m1RoleShort: 'صاحب العملية',
+        m2RoleShort: 'برمجة · بلا AI',
+        m3RoleShort: 'فن · سندريلا',
+        m4RoleShort: 'أوامر ونعاس',
+        m5RoleShort: 'نجح في الامتحان',
+        targetTitle: 'الهدف — بوابة الأستاذ خليفة',
         stampWatch: 'تحت المراقبة',
         evidenceTag1: 'دليل #01 // بولارويد',
         stampClassified: 'سري للغاية',
-        thModule: 'المادة',
-        thMark: 'العلامة',
+        thModule: "الهاكر",
+        thMark: "العلامة",
         thStatus: 'الحالة',
-        portalCardTitle: 'موقع نقاط الأستاذ',
-        portalCardDesc: 'تم بناؤه عام 2012، يصمد بفضل القهوة والـ inline styles. سهل القراءة ومستحيل التصفح على الهاتف.',
+        portalCardTitle: 'موقع نقاط الأستاذ خليفة',
+        portalCardDesc: 'بُني بالذكاء الاصطناعي ويقف على الأوامر والأمل. سهل القراءة، ومستحيل التمرير على الهاتف.',
         clickZoom: 'تكبير ←',
         evidenceTag2: 'دليل #02 // ملاحظة لاصقة',
-        quotesTitle: 'اقتباسات الأستاذ الأسطورية',
+        quotesTitle: 'اقتباسات الأستاذ خليفة الأسطورية',
         quote1: '«لا أحد يستطيع اختراق موقعي. كتبت الـ HTML بنفسي على Notepad.»',
         quote2: '«الامتحان سهل جداً… إذا حفظت الكون بأكمله قبل يوم الثلاثاء.»',
         evidenceTag3: 'دليل #03 // مخطط بياني',
         stampConfirmed: 'مؤكد',
-        chartTitle: 'توزيع النقاط (قبل وبعد البونص المنسي)',
-        bar1Label: 'معدل العلامات الخام',
-        bar2Label: 'مع بونص +2.5 المنسي',
-        bar3Label: 'نتيجة فريق Under Bees',
+        chartTitle: "العلامات النهائية (التي وجدناها)",
+        bar1Label: "الزعيم",
+        bar2Label: "اللورد المظلم",
+        bar3Label: "حيدورة",
         evidenceTag4: 'دليل #04 // سجل الاستطلاع',
-        reconTitle: 'ملاحظات المهمة: كيف حللنا الموقع',
-        reconDesc: 'بعد خمسة أكواب قهوة، رسمنا خريطة المسارات واكتشفنا أن معادلة البونص من الفصل الماضي ما زالت مفعّلة في قاعدة البيانات. لم يتوتر أحد — التقطنا لقطات شاشة وضحكنا لعشر دقائق.',
+        reconTitle: "ملاحظات المهمة: سجل القوة الغاشمة",
+        reconDesc: "ملف القوة الغاشمة عند الزعيم اشتغل ليلاً ونهاراً. علامة واحدة في اليوم. بعد خمسة أكواب قهوة قسّمنا العمل ورتّبنا كل شيء وضحكنا لعشر دقائق.",
         verdictBadge: 'التقرير النهائي المفكوك التشفير',
         verdictTitle: 'العملية التي لم يتوقعها أحد (حتى نحن)',
         stampVerdict: 'قضية مغلقة',
-        twist1Title: 'الفصل الأول // المفاجأة',
-        twist1Body: 'تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ!',
-        twist2Title: 'الفصل الثاني // العمل الطيب',
-        twist2Body: 'بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط، وتركنا تعليقاً في الكود: «موقعك آمن الآن يا أستاذ — Under Bees.»',
-        twist3Title: 'الفصل الثالث // صباح اليوم التالي',
-        twist3Body: 'سجلنا الدخول صباح اليوم التالي فوجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
-        verdictFooter: 'صفر علامات معدّلة. 100% أسطورة خالدة.',
+        twist1Title: "الفصل الأول // القوة الغاشمة",
+        twist1Body: "الزعيم كتب ملف هجوم القوة الغاشمة (brute-force) على موقع الأستاذ خليفة… واشتغل! احتاج يوماً كاملاً فقط ليجد علامة شخص واحد. هههه.",
+        twist2Title: "الفصل الثاني // التقسيم",
+        twist2Body: "ثم قسّم الزعيم العملية علينا نحن الخمسة: برمجة، رسم، أوامر، ونوم… كل واحد أخذ قطعة من المهمة، وبدأت العلامات تتجمع.",
+        twist3Title: "الفصل الثالث // لا فائز",
+        twist3Body: "رتّبنا كل العلامات في جدول واحد: الزعيم 1.5، اللورد المظلم 1، حيدورة 6.5، الشيخ نجح، والعميل 404 مجهول. وفي النهاية لم يفز أحد. وفي الصباح ترك الأستاذ خليفة ملاحظة نحلة صغيرة: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»",
+        verdictFooter: "كل العلامات وُجدت. لم يفز أحد. ومع ذلك: 100% أسطورة.",
         clickFullStory: 'اقرأ القصة الكاملة ←',
       },
     };
 
     const modalData = {
       'member-1': {
-        badge: 'QUEEN CELL // CLEARANCE OMEGA',
+        badge: 'OPERATION OWNER // CLEARANCE OMEGA',
         bg: 'bg-bee',
-        imgPlaceholder: 'images/member-1.jpg',
-        initials: 'QB',
+        initials: 'BS',
         en: {
-          title: 'QueenBee — The Boss',
-          role: 'Mastermind & Team Coordinator',
-          joke: '“Guys, stay quiet and professional.” — *Immediately laughs for 4 minutes straight on the voice call.*',
-          story: 'Every hive needs a queen. She organized the late-night study/recon calls, kept everyone calm when the portal flashed a 500 error, and was the one who made the golden rule: zero grades modified, just fix the CSS and leave a polite note.',
+          title: 'The Boss',
+          role: 'Owner of the Operation',
+          joke: '“I planned everything.” — Final mark: 1.5/10.',
+          story: 'The owner and mastermind of this whole operation — and, in a twist nobody planned, he failed the exam with 1.5/10. He still gives the orders, and everyone still follows them (especially one very sleepy member).',
         },
         ar: {
-          title: 'QueenBee — القائدة',
-          role: 'العقل المدبر ومنسقة الفريق',
-          joke: '«يا شباب، كونوا هادئين ومحترفين.» — *تضحك فوراً لمدة 4 دقائق متواصلة في المكالمة.*',
-          story: 'كل خلية تحتاج إلى ملكة. نظمت مكالمات الليل، وحافظت على هدوء الجميع عندما أظهر الموقع خطأ 500، ووضعت القاعدة الذهبية: لا تعديل على أي نقطة، فقط نصلح التصميم ونترك رسالة لطيفة.',
+          title: 'الزعيم',
+          role: 'صاحب العملية',
+          joke: '«أنا من خطّط لكل شيء.» — علامته النهائية: 1.5/10.',
+          story: 'صاحب هذه العملية كلها وعقلها المدبّر — ومفاجأة لم يخطط لها أحد: رسب في الامتحان بعلامة 1.5/10. ومع ذلك ما زال يعطي الأوامر، والجميع ينفّذها (خصوصاً عضو نعسان جداً).',
         },
       },
       'member-2': {
         badge: 'HIVE CELL #02 // CLEARANCE ALPHA',
         bg: 'bg-mint',
-        imgPlaceholder: 'images/member-2.jpg',
-        initials: 'CZ',
+        initials: 'DL',
         en: {
-          title: 'Cipher-Z',
-          role: 'Recon & OSINT Specialist',
-          joke: 'Knows the exact time the professor uploads marks just by checking the campus Wi-Fi vibe.',
-          story: 'Found every forgotten test page on the university subdomain in under 12 minutes. Turned the investigation board from an idea into a full timeline with screenshots and timestamps.',
+          title: 'Dark Lord',
+          role: 'Programmer — zero AI',
+          joke: '“AI? Never. I write every line myself.”',
+          story: 'The programming specialist of the squad and the only one who refuses to use AI. He is also the shortest member — and the favorite target of Haidoora, the tallest. Mark: 1/10. He failed, but at least his code was 100% handmade.',
         },
         ar: {
-          title: 'Cipher-Z',
-          role: 'مختص الاستطلاع والبحث',
-          joke: 'يعرف الوقت الدقيق الذي يرفع فيه الأستاذ النقاط بمجرد الإحساس بطاقة الـ Wi-Fi في الجامعة.',
-          story: 'عثر على كل صفحات التجربة المنسية في النطاق الفرعي خلال أقل من 12 دقيقة، وحوّل الفكرة إلى خط زمني كامل بالصور والتواريخ.',
+          title: 'اللورد المظلم',
+          role: 'مبرمج — بلا ذكاء اصطناعي',
+          joke: '«ذكاء اصطناعي؟ أبداً. أكتب كل سطر بنفسي.»',
+          story: 'اختصاصي البرمجة في الفريق، والوحيد الذي يرفض استخدام الذكاء الاصطناعي. وهو أيضاً الأقصر قامة — والهدف المفضّل لحيدورة، الأطول بينهم. علامته: 1/10. رسب، لكن على الأقل كان كوده مصنوعاً يدوياً 100%.',
         },
       },
       'member-3': {
         badge: 'HIVE CELL #03 // CLEARANCE ALPHA',
         bg: 'bg-peach',
-        imgPlaceholder: 'images/member-3.jpg',
-        initials: 'BN',
+        initials: 'HD',
         en: {
-          title: 'ByteNector',
-          role: 'Backend & Database Analyst',
-          joke: '“It’s not a bug, it’s a surprise bonus column.”',
-          story: 'The first person to spot that the professor’s grading script still had last semester’s +2.5 bonus enabled — which meant the entire Under Bees squad had already passed before the mission even peaked.',
+          title: 'Haidoora',
+          role: 'Artist · a.k.a. Sanderilla',
+          joke: 'You may think Haidoora is a girl. Shhhh… he is a man.',
+          story: 'The team artist and the tallest of the group. Scored 6.5/10 — a good mark. They call him Sanderilla because, like Cinderella, he is gone before every 12 PM. His favorite hobby: bullying Dark Lord. (Allegedly.)',
         },
         ar: {
-          title: 'ByteNector',
-          role: 'محلل الباك إند وقواعد البيانات',
-          joke: '«هذا ليس خطأ برمجياً، إنه عمود بونص مفاجئ.»',
-          story: 'أول من لاحظ أن سكربت حساب النقاط ما زال يفعّل بونص +2.5 من الفصل الماضي — مما يعني أن الفريق كله كان ناجحاً بالفعل.',
+          title: 'حيدورة',
+          role: 'الفنان · المعروف بسندريلا',
+          joke: 'قد تظن أن حيدورة فتاة. هسسس… إنه رجل.',
+          story: 'فنان الفريق وأطولهم قامة. حصل على 6.5/10 وهي علامة جيدة. يلقبونه سندريلا لأنه، مثل سندريلا، يختفي قبل الساعة 12 كل مرة. هوايته المفضلة: التنمّر على اللورد المظلم. (على حد قولهم.)',
         },
       },
       'member-4': {
-        badge: 'HIVE CELL #04 // CLEARANCE ALPHA',
+        badge: 'HIVE CELL #04 // CLEARANCE ???',
         bg: 'bg-stamp text-white',
-        imgPlaceholder: 'images/member-4.jpg',
-        initials: 'GW',
+        initials: '404',
         en: {
-          title: 'GhostWing',
-          role: 'Stealth & Emergency CSS Fixer',
-          joke: 'Refused to leave the website until the mobile horizontal scrollbar was defeated.',
-          story: 'Fixed the broken layout bug inside the portal stylesheet, flashed the Under Bees logo in the footer for exactly 10 seconds, and slipped the polite comment into the source code before logging out.',
+          title: 'Agent 404',
+          role: 'Takes orders · Sleeps a lot',
+          joke: '“Name not found.” — He has used every name in the world except his own.',
+          story: 'Calls himself every name in the world except his real one. Mark: unknown/10. His contribution to the operation: followed the Boss’s commands, and slept. Tooooo much.',
         },
         ar: {
-          title: 'GhostWing',
-          role: 'مختص التخفي وإصلاح الـ CSS الطارئ',
-          joke: 'رفض مغادرة الموقع قبل القضاء على شريط التمرير الأفقي المزعج في الهاتف.',
-          story: 'أصلح مشكلة التصميم المكسورة، وأظهر شعار Under Bees في الفوتر لـ 10 ثوانٍ فقط، وترك التعليق اللطيف في الكود قبل تسجيل الخروج.',
+          title: 'العميل 404',
+          role: 'ينفّذ الأوامر · ينام كثيراً',
+          joke: '«الاسم غير موجود.» — استخدم كل أسماء العالم إلا اسمه.',
+          story: 'يسمّي نفسه بكل أسماء العالم ما عدا اسمه الحقيقي. علامته: مجهول/10. مساهمته في العملية: نفّذ أوامر الزعيم ونام. كثيييراً.',
         },
       },
       'member-5': {
         badge: 'HIVE CELL #05 // CLEARANCE ALPHA',
         bg: 'bg-paper',
-        imgPlaceholder: 'images/member-5.jpg',
-        initials: 'NS',
+        initials: 'SH',
         en: {
-          title: 'NullSting',
-          role: 'Logs, Memes & Morale Officer',
-          joke: 'Took 47 screenshots of the “Nice try” bee note the next morning.',
-          story: 'Kept the team laughing at 1:00 AM, documented the whole story so nobody would forget the details, and saved the final memory archive you are reading right now.',
+          title: 'The Sheikh',
+          role: 'Passed the exam · Discord video star',
+          joke: '“Did you see the video I posted on Discord?” — Everyone: yes. All of them.',
+          story: 'He passed the exam — and made sure all of Discord knows. A never-ending stream of videos, each more annoying than the last. We love him anyway.',
         },
         ar: {
-          title: 'NullSting',
-          role: 'السجلات والميمز ورفع المعنويات',
-          joke: 'التقط 47 لقطة شاشة لملاحظة النحلة الصفراء في صباح اليوم التالي.',
-          story: 'حافظ على ضحك الفريق الساعة 1 صباحاً، ووثّق القصة كاملة حتى لا ينسى أحد هذه الذكرى الجميلة.',
+          title: 'الشيخ',
+          role: 'نجح في الامتحان · نجم فيديوهات ديسكورد',
+          joke: '«هل شاهدتم الفيديو الذي نشرته على ديسكورد؟» — الجميع: نعم، كلها.',
+          story: 'نجح في الامتحان — وتأكّد أن يعرف كل ديسكورد ذلك. سيل لا ينتهي من الفيديوهات المزعجة، كل واحد أكثر إزعاجاً من الذي قبله. ومع ذلك نحبه.',
         },
       },
       'target-portal': {
         badge: 'EVIDENCE #01 // PORTAL ANALYSIS',
         bg: 'bg-paper',
         en: {
-          title: "The Professor's Marks Website",
-          role: 'Target System — uni-marks-portal.edu',
-          joke: 'Powered by pure nostalgia and a single 400-line PHP file.',
-          story: 'This card preserves the exact vibe of refreshing the page 100 times waiting for exam marks to drop.',
+          title: "Prof. Khalifa's Marks Website",
+          role: 'Target System — the Compilation course portal',
+          joke: 'Built with AI by a man who swore he wrote it on Notepad.',
+          story: 'This card preserves the exact vibe of refreshing the page 100 times waiting for the Compilation marks to drop.',
         },
         ar: {
-          title: 'موقع نقاط الأستاذ',
-          role: 'النظام المستهدف — uni-marks-portal.edu',
-          joke: 'يعمل بالحنين الصافي وملف PHP واحد من 400 سطر.',
-          story: 'هذه البطاقة تحفظ شعور تحديث الصفحة 100 مرة بانتظار النقاط.',
+          title: 'موقع نقاط الأستاذ خليفة',
+          role: 'النظام المستهدف — بوابة مقياس الترجمة البرمجية',
+          joke: 'بُني بالذكاء الاصطناعي على يد رجل أقسم أنه كتبه على Notepad.',
+          story: 'هذه البطاقة تحفظ شعور تحديث الصفحة 100 مرة بانتظار نقاط مقياس الترجمة البرمجية.',
         },
       },
       'target-quotes': {
         badge: 'EVIDENCE #02 // AUDIO-LESS QUOTES',
         bg: 'bg-bee',
         en: {
-          title: 'Legendary Teacher Quotes',
+          title: 'Legendary Quotes of Prof. Khalifa',
           role: 'Verified by 5 witnesses in the lecture hall',
           joke: '“Nobody can hack my website. I wrote the HTML myself on Notepad.”',
-          story: 'We heard it so many times during the semester that it practically became the soundtrack of Operation: Sweet Honey. Respect to the professor though — he turned out to have a great sense of humor.',
+          story: 'We heard it so many times during the semester that it practically became the soundtrack of Operation: Sweet Honey. (Later evidence suggests the site was built with AI — see the hidden file.) Respect to Prof. Khalifa though — he turned out to have a great sense of humor.',
         },
         ar: {
-          title: 'اقتباسات الأستاذ الأسطورية',
+          title: 'اقتباسات الأستاذ خليفة الأسطورية',
           role: 'موثقة من 5 شهود داخل المدرج',
           joke: '«لا أحد يستطيع اختراق موقعي. كتبت الـ HTML بنفسي على Notepad.»',
-          story: 'سمعنا هذه الجملة كثيراً حتى أصبحت الشعار الرسمي للعملية. كل الاحترام للأستاذ — اتضح أن لديه روح دعابة رائعة.',
+          story: 'سمعنا هذه الجملة كثيراً حتى أصبحت الشعار الرسمي للعملية. (أدلة لاحقة تشير إلى أن الموقع بُني بالذكاء الاصطناعي — انظر الملف السري.) كل الاحترام للأستاذ خليفة — اتضح أن لديه روح دعابة رائعة.',
         },
       },
       'target-chart': {
         badge: 'EVIDENCE #03 // ANALYTICS',
         bg: 'bg-paper',
         en: {
-          title: 'Grade Distribution Breakdown',
-          role: 'Before vs. Hidden Bonus Discovery',
-          joke: 'The math was mathing in our favor the whole time.',
-          story: 'When ByteNector spotted the leftover +2.5 bonus in the formula, the entire bar chart flipped green. We realized we didn’t even need a miracle — we just needed patience.',
+          title: 'The Final Marks',
+          role: 'The ones we managed to find',
+          joke: 'Haidoora carried the whole team. Haidoora. Sanderilla. Yes.',
+          story: 'The Boss 1.5/10, Dark Lord 1/10, Haidoora 6.5/10, the Sheikh passed, and Agent 404 is still unknown. A brute-force script, a whole day per mark, and in the end nobody won.',
         },
         ar: {
-          title: 'تحليل توزيع النقاط',
-          role: 'قبل وبعد اكتشاف البونص المنسي',
-          joke: 'الرياضيات كانت في صفنا طوال الوقت.',
-          story: 'عندما اكتشف ByteNector بونص +2.5 المتبقي في المعادلة، تحول المخطط بالكامل إلى اللون الأخضر.',
+          title: 'العلامات النهائية',
+          role: 'التي استطعنا إيجادها',
+          joke: 'حيدورة حمل الفريق كله. حيدورة. سندريلا. نعم.',
+          story: 'الزعيم 1.5/10، اللورد المظلم 1/10، حيدورة 6.5/10، الشيخ نجح، والعميل 404 ما زال مجهولاً. سكربت قوة غاشمة، يوم كامل لكل علامة، وفي النهاية لم يفز أحد.',
         },
       },
       'target-recon': {
@@ -1337,38 +1378,54 @@
           title: 'Mission Notes & Timeline',
           role: '22:15 PM — 01:30 AM',
           joke: 'Total energy drinks consumed: classified.',
-          story: 'From the first “wait, inspect element…” to finding the hidden bonus and fixing the CSS bug, every minute was pure friendship and laughter.',
+          story: 'From the Boss pressing “run” on his brute-force file to the last mark being sorted into the table, every minute was pure friendship and laughter. (Agent 404 slept through most of it.)',
         },
         ar: {
           title: 'ملاحظات المهمة والخط الزمني',
           role: '22:15 مساءً — 01:30 صباحاً',
           joke: 'عدد مشروبات الطاقة المستهلكة: سري للغاية.',
-          story: 'من أول «لحظة، افتح inspect element…» حتى اكتشاف البونص وإصلاح الـ CSS، كانت كل دقيقة مليئة بالضحك والصداقة.',
+          story: 'من لحظة ضغط الزعيم على «تشغيل» لملف القوة الغاشمة حتى ترتيب آخر علامة في الجدول، كانت كل دقيقة مليئة بالضحك والصداقة. (العميل 404 نام معظم الوقت.)',
         },
       },
-      'act-1': { badge: 'ACT I // THE SURPRISE', bg: 'bg-peach',
-        en: { title: 'Act I: The Surprise', role: 'Under Bees — Good-Guy Legends', joke: 'The math was mathing in our favor the whole time.', story: "We bypassed the portal's security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor's grading formula." },
-        ar: { title: 'الفصل الأول: المفاجأة', role: 'Under Bees — أساطير الطرف الطيب', joke: 'الرياضيات كانت في صفنا طوال الوقت.', story: 'تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ.' } },
-      'act-2': { badge: 'ACT II // THE GOOD DEED', bg: 'bg-bee',
-        en: { title: 'Act II: The Good Deed', role: 'Operation: Sweet Honey', joke: 'Zero grades touched. One CSS bug defeated.', story: 'Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds just to prove we could, and left a polite note inside the source code: “Your site is safe now, Prof. — Under Bees.”' },
-        ar: { title: 'الفصل الثاني: العمل الطيب', role: 'عملية: العسل الحلو', joke: 'صفر علامات تم لمسها. خطأ CSS واحد تم سحقه.', story: 'بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط لنثبت قدرتنا، وتركنا ملاحظة لطيفة داخل الكود: «موقعك آمن الآن يا أستاذ — Under Bees.»' } },
-      'act-3': { badge: 'ACT III // CASE CLOSED', bg: 'bg-mint',
-        en: { title: 'Act III: Next Morning', role: 'Final verdict — Operation success', joke: '“Nice try, impressive work. Keep the security report coming next semester.”', story: 'When we logged back in the next morning, the marks page had a tiny yellow bee note at the bottom from the professor himself. Zero grades altered. 100% legend status achieved.' },
-        ar: { title: 'الفصل الثالث: صباح اليوم التالي', role: 'الحكم النهائي — نجاح العملية', joke: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', story: 'وعندما سجلنا الدخول صباح اليوم التالي، وجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه. صفر علامات معدّلة. 100% أسطورة خالدة.' } },
-      'case-closed': {
-        badge: 'FINAL VERDICT // OPERATION SUCCESS',
-        bg: 'bg-paper',
+      'associate': {
+        badge: 'HIDDEN FILE // UB-404',
+        bg: 'bg-peach',
         en: {
-          title: 'Case Closed: The Full Combined Twist',
-          role: 'Under Bees — Good-Guy Legends',
-          joke: '“Nice try, impressive work. Keep the security report coming next semester.”',
-          story: '1) We bypassed the portal’s security and got full access to the marks database… only to realize we had already passed because of a forgotten bonus in the professor’s grading formula. 2) Instead of touching a single grade, we fixed a broken CSS bug on his website, snuck the Under Bees logo into the footer for exactly 10 seconds just to prove we could, and left a polite note inside the source code: “Your site is safe now, Prof. — Under Bees.” 3) When we logged back in the next morning, the marks page had a tiny yellow bee note at the bottom from the professor himself: “Nice try, impressive work. Keep the security report coming next semester.”',
+          title: 'Jeffry Epstine',
+          role: 'Fictional master criminal · Wanted for code crimes',
+          joke: '“I wrote the HTML myself on Notepad.” — Prof. Khalifa. “It took me four seconds.” — Jeffry Epstine.',
+          story: 'Our five investigators noticed something shocking: Jeffry Epstine, the cartoon villain who steals semicolons, looks suspiciously like Prof. Khalifa. Pure coincidence. Probably. Case status: we are not asking questions.',
         },
         ar: {
-          title: 'إغلاق القضية: النهاية الكاملة المضحكة',
+          title: 'جيفري ابستين',
+          role: 'مجرم خيالي خطير · مطلوب بتهم برمجية',
+          joke: '«كتبت الـ HTML بنفسي على Notepad.» — الأستاذ خليفة. «استغرق مني أربع ثوانٍ.» — جيفري ابستين.',
+          story: 'لاحظ محققونا الخمسة شيئاً صادماً: جيفري ابستين، شرير الكرتون الذي يسرق الفواصل المنقوطة، يشبه الأستاذ خليفة بشكل مريب. محض صدفة. غالباً. حالة القضية: لا نطرح أسئلة.',
+        },
+      },
+      'act-1': { badge: 'ACT I // THE BRUTE FORCE', bg: 'bg-peach',
+        en: { title: 'Act I: The Brute Force', role: 'Under Bees — Good-Guy Legends', joke: 'One day. One mark. Efficiency: legendary.', story: "The Boss wrote a brute-force file and aimed it at Prof. Khalifa's website. It worked! It only took one whole day to find a single person's mark. Hhhh." },
+        ar: { title: 'الفصل الأول: القوة الغاشمة', role: 'Under Bees — أساطير الطرف الطيب', joke: 'يوم واحد. علامة واحدة. كفاءة أسطورية.', story: "الزعيم كتب ملف هجوم القوة الغاشمة (brute-force) على موقع الأستاذ خليفة… واشتغل! احتاج يوماً كاملاً فقط ليجد علامة شخص واحد. هههه." } },
+      'act-2': { badge: 'ACT II // THE SPLIT', bg: 'bg-bee',
+        en: { title: 'Act II: The Split', role: 'Operation: Sweet Honey', joke: 'Five bees, one hive, zero meetings that ended on time.', story: "Then the Boss divided the operation between the five of us: code, art, orders, naps… Everyone got a piece of the job, and the marks started coming in." },
+        ar: { title: 'الفصل الثاني: التقسيم', role: 'عملية: العسل الحلو', joke: 'خمس نحلات، خلية واحدة، ولا اجتماع انتهى في وقته.', story: "ثم قسّم الزعيم العملية علينا نحن الخمسة: برمجة، رسم، أوامر، ونوم… كل واحد أخذ قطعة من المهمة، وبدأت العلامات تتجمع." } },
+      'act-3': { badge: 'ACT III // NO WINNER', bg: 'bg-mint',
+        en: { title: 'Act III: No Winner', role: 'Final verdict — Everyone tried', joke: '“Nice try, impressive work. Keep the security report coming next semester.”', story: "We organised all the marks in one table: The Boss 1.5, Dark Lord 1, Haidoora 6.5, the Sheikh passed, Agent 404 unknown. In the end, nobody won. Next morning, Prof. Khalifa left a tiny bee note: “Nice try, impressive work. Keep the security report coming next semester.”" },
+        ar: { title: 'الفصل الثالث: لا فائز', role: 'الحكم النهائي — الكل حاول', joke: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»', story: "رتّبنا كل العلامات في جدول واحد: الزعيم 1.5، اللورد المظلم 1، حيدورة 6.5، الشيخ نجح، والعميل 404 مجهول. وفي النهاية لم يفز أحد. وفي الصباح ترك الأستاذ خليفة ملاحظة نحلة صغيرة: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»" } },
+      'case-closed': {
+        badge: 'FINAL VERDICT // NOBODY WON',
+        bg: 'bg-paper',
+        en: {
+          title: 'Case Closed: The Full Story',
+          role: 'Under Bees — Good-Guy Legends',
+          joke: '“Nice try, impressive work. Keep the security report coming next semester.”',
+          story: "1) The Boss wrote a brute-force file and aimed it at Prof. Khalifa's website. It worked! It only took one whole day to find a single person's mark. Hhhh. 2) Then the Boss divided the operation between the five of us: code, art, orders, naps… Everyone got a piece of the job, and the marks started coming in. 3) We organised all the marks in one table: The Boss 1.5, Dark Lord 1, Haidoora 6.5, the Sheikh passed, Agent 404 unknown. In the end, nobody won. Next morning, Prof. Khalifa left a tiny bee note: “Nice try, impressive work. Keep the security report coming next semester.”",
+        },
+        ar: {
+          title: 'إغلاق القضية: القصة الكاملة',
           role: 'Under Bees — أساطير الطرف الطيب',
           joke: '«محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
-          story: '1) تجاوزنا حماية البوابة ووصلنا بالكامل إلى قاعدة بيانات النقاط… لنتفاجأ أننا ناجحون أصلاً بسبب بونص منسي في معادلة الأستاذ. 2) بدلاً من لمس أي علامة، أصلحنا خطأ CSS مكسوراً في موقعه، وأظهرنا شعار Under Bees في الفوتر لمدة 10 ثوانٍ فقط لنثبت قدرتنا، وتركنا ملاحظة لطيفة داخل الكود: «موقعك آمن الآن يا أستاذ — Under Bees.» 3) وعندما سجلنا الدخول صباح اليوم التالي، وجدنا ملاحظة نحلة صفراء صغيرة أسفل صفحة النقاط من الأستاذ نفسه: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»',
+          story: "1) الزعيم كتب ملف هجوم القوة الغاشمة (brute-force) على موقع الأستاذ خليفة… واشتغل! احتاج يوماً كاملاً فقط ليجد علامة شخص واحد. هههه. 2) ثم قسّم الزعيم العملية علينا نحن الخمسة: برمجة، رسم، أوامر، ونوم… كل واحد أخذ قطعة من المهمة، وبدأت العلامات تتجمع. 3) رتّبنا كل العلامات في جدول واحد: الزعيم 1.5، اللورد المظلم 1، حيدورة 6.5، الشيخ نجح، والعميل 404 مجهول. وفي النهاية لم يفز أحد. وفي الصباح ترك الأستاذ خليفة ملاحظة نحلة صغيرة: «محاولة لطيفة، عمل رائع. أرسلوا تقرير الحماية في الفصل القادم.»",
         },
       },
     };
@@ -1455,6 +1512,7 @@
       else if (target === 'act2') fitBox(3300, 1320, 960, 1000, 48);
       else if (target === 'act3') fitBox(1900, 1870, 960, 1080, 48);
       else if (target === 'credits') fitBox(300, 1670, 960, 1000, 48);
+      else if (target === 'secret') fitBox(3560, 2370, 700, 620, 40);
     }
 
     // ============================================================
@@ -1782,6 +1840,7 @@
       'scatter-frame-target': [['t-portal','t-quotes'],['t-portal','t-chart'],['t-quotes','t-recon'],['t-chart','t-recon'],['t-portal','t-n1'],['t-n1','t-quotes'],['t-chart','t-n2'],['t-recon','t-n3']],
       'scatter-frame-act1': [['a1-p','frame-act1-card'],['frame-act1-card','a1-n1'],['frame-act1-card','a1-n2'],['frame-act1-card','a1-p2']],
       'scatter-frame-act2': [['a2-p','frame-act2-card'],['frame-act2-card','a2-n1'],['frame-act2-card','a2-n2'],['frame-act2-card','a2-p2']],
+      'scatter-frame-secret': [['s-p','s-n1'],['s-p','s-clip'],['s-n1','s-clip'],['s-clip','s-n2']],
       'scatter-frame-credits': [['c-crew','c-stamp'],['c-crew','c-thanks'],['c-stamp','c-jokes'],['c-jokes','c-n2'],['c-crew','c-n1'],['c-thanks','c-n1']],
       'scatter-frame-act3': [['a3-p','frame-act3-card'],['frame-act3-card','a3-n1'],['frame-act3-card','a3-n2'],['frame-act3-card','a3-p2'],['frame-act3-card','a3-frame']],
     };
@@ -1901,7 +1960,7 @@
     // ============================================================
     // PIN DROP + SELF-DRAWING STRINGS (replayed on every camera jump)
     // ============================================================
-    const frameOf = { hive: 'frame-hive', target: 'frame-target', act1: 'frame-act1', act2: 'frame-act2', act3: 'frame-act3', credits: 'frame-credits' };
+    const frameOf = { hive: 'frame-hive', target: 'frame-target', act1: 'frame-act1', act2: 'frame-act2', act3: 'frame-act3', credits: 'frame-credits', secret: 'frame-secret' };
     let replayTimer = null;
     function replayBoard(fid) {
       const fr = document.getElementById(fid);
@@ -1970,13 +2029,16 @@
     // HIDDEN EVIDENCE (SECRETS)
     // ============================================================
     const secretDefs = [
-      ['scatter-frame-hive', 10, 725, '☕', 'sec1', -12],
-      ['scatter-frame-target', 1030, 725, '🐝', 'sec2', 8],
-      ['scatter-frame-act1', 800, 300, '🔌', 'sec3', -6],
-      ['scatter-frame-act2', 790, 380, '👣', 'sec4', 10],
-      ['scatter-frame-act3', 800, 420, '🍩', 'sec5', -8],
+      ['scatter-frame-act1', 800, 300, '📄', 'sec1', -6],     // The Boss
+      ['scatter-frame-hive', 10, 725, '🪜', 'sec2', -12],     // Dark Lord
+      ['scatter-frame-act2', 790, 380, '👠', 'sec3', 10],     // Haidoora
+      ['scatter-frame-act3', 800, 420, '🛏️', 'sec4', -8],     // Agent 404
+      ['scatter-frame-target', 1030, 725, '🎥', 'sec5', 8],   // The Sheikh
     ];
     let secretsFound = 0;
+    let ubSecrets = [];
+    try { ubSecrets = JSON.parse(localStorage.getItem('ub-secrets') || '[]'); } catch (e) {}
+    function saveSecrets() { try { localStorage.setItem('ub-secrets', JSON.stringify(ubSecrets)); } catch (e) {} }
     let toastTimer = null;
     function showToast(msg, ms) {
       const t = document.getElementById('toast');
@@ -1985,29 +2047,52 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 3400);
     }
+    function revealHiddenFile(live) {
+      const fr = document.getElementById('frame-secret');
+      if (!fr || !fr.classList.contains('hidden-file')) return;
+      fr.classList.remove('hidden-file');
+      ['secret-pill', 'secret-mm'].forEach((id) => { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); });
+      if (live) {
+        fr.classList.add('reveal');
+        drawBoardStrings();
+        replayBoard('frame-secret');
+      }
+    }
     function initSecrets() {
-      secretDefs.forEach(([cid, x, y, emo, key, r]) => {
+      secretsFound = 0;
+      secretDefs.forEach(([cid, x, y, emo, key, r], idx) => {
         const c = document.getElementById(cid);
         if (!c) return;
         const d = document.createElement('div');
         d.className = 'secret';
         d.textContent = emo;
+        d.tabIndex = 0;
+        d.setAttribute('role', 'button');
         d.style.left = x + 'px';
         d.style.top = y + 'px';
         d.style.transform = `rotate(${r}deg)`;
-        d.addEventListener('click', (e) => {
+        if (ubSecrets.includes(idx)) { d.classList.add('found'); secretsFound++; }
+        const onFind = (e) => {
           if (didDrag) return;
           e.stopPropagation();
-          if (d.classList.contains('found')) { showToast(i18n[currentLang][key]); return; }
+          if (d.classList.contains('found')) { showToast(i18n[currentLang][key], 4200); return; }
           d.classList.add('found');
           secretsFound++;
+          if (!ubSecrets.includes(idx)) { ubSecrets.push(idx); saveSecrets(); }
           document.getElementById('secret-count').textContent = secretsFound;
           sfx.found();
-          showToast(i18n[currentLang][key]);
-          if (secretsFound === secretDefs.length) setTimeout(() => { showToast(i18n[currentLang].secAll, 4800); sfx.stamp(); }, 2400);
-        });
+          showToast(i18n[currentLang][key], 4200);
+          if (secretsFound === secretDefs.length) {
+            setTimeout(() => { showToast(i18n[currentLang].secAll, 4200); sfx.stamp(); revealHiddenFile(true); }, 3800);
+            setTimeout(() => { if (!tourOn) jumpTo('secret'); }, 6200);
+          }
+        };
+        d.addEventListener('click', onFind);
+        d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFind(e); } });
         c.appendChild(d);
       });
+      document.getElementById('secret-count').textContent = secretsFound;
+      if (secretsFound >= secretDefs.length) revealHiddenFile(false);
     }
 
     // ============================================================
@@ -2108,7 +2193,7 @@
       const cx = (window.innerWidth / 2 - cam.x) / cam.scale;
       const cy = (window.innerHeight / 2 - cam.y) / cam.scale;
       let best = null, bd = 1e12;
-      document.querySelectorAll('.figma-frame').forEach((f) => {
+      document.querySelectorAll('.figma-frame:not(.hidden-file)').forEach((f) => {
         const d = Math.hypot(f.offsetLeft + f.offsetWidth / 2 - cx, f.offsetTop + f.offsetHeight / 2 - cy);
         if (d < bd) { bd = d; best = f; }
       });
@@ -2246,7 +2331,7 @@
         windowWidth: 4400, windowHeight: 3000, logging: false, useCORS: true,
         onclone: (doc) => {
           const st = doc.createElement('style');
-          st.textContent = '*{animation:none!important;transition:none!important}.pinned{opacity:1!important}.board-yarn{stroke-dasharray:none!important;stroke-dashoffset:0!important}.figma-frame{background-image:none!important;background-color:#B07A45!important;box-shadow:10px 10px 0 #000!important}.hover-stamp{display:none!important}';
+          st.textContent = '*{animation:none!important;transition:none!important}.pinned{opacity:1!important}.board-yarn{stroke-dasharray:none!important;stroke-dashoffset:0!important}.figma-frame{background-image:none!important;background-color:#B07A45!important;box-shadow:10px 10px 0 #000!important}.hover-stamp{display:none!important}.hidden-file{display:none!important}';
           doc.head.appendChild(st);
           // html2canvas clips inline SVG, so swap each strings layer for a plain image
           doc.querySelectorAll('svg.board-svg, #strings-svg').forEach((svg) => {
